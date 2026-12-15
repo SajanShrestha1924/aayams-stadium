@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal Rush</title>
+<meta name="claude:search" content="Goal Rush is a soccer obstacle-course game for a second grader. Kids clear ten gates by answering math and reading questions, then take a penalty kick. It covers number bonds, addition, place value, word decoding, coins, rulers and graphs, adapts to each answer, and has a parent progress page.">
+<style>
+/* Plan: night-match stadium. Navy sky, grass green pitch, floodlight yellow, hot orange for action.
+   Display: Bungee (chunky signage). Body: Lexend (made for easy reading). Layout: one centered column, big tap targets. */
+:root{--navy:#0b1a2b;--navy2:#12304d;--grass:#1c8c4e;--grass2:#17753f;--line:#f4f7f2;--lamp:#ffd23f;--hot:#ff6b35;--ink:#0b1a2b;--paper:#fffdf5;--bad:#d7263d;--good:#1fa856;--b1:#ffffff;--b2:#222;
+--display:'Bungee','Arial Black',Impact,sans-serif;--body:'Lexend','Segoe UI',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--line);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 50% -10%,#1d4e7a 0,var(--navy) 60%) fixed}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Bungee';font-weight:400;font-display:swap;src:url(fonts/bungee-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:400;font-display:swap;src:url(fonts/lexend-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:600;font-display:swap;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:800;font-display:swap;src:url(fonts/lexend-latin-800-normal.woff2) format('woff2')}
+</style>
+<style>
+#app{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:.02em}
+.logo{font-size:clamp(40px,11vw,68px);line-height:.95;color:var(--lamp);text-shadow:0 4px 0 #b3841a,0 8px 0 rgba(0,0,0,.35);transform:rotate(-2deg);display:inline-block}
+.logo small{display:block;font-size:.32em;color:var(--line);text-shadow:none;letter-spacing:.3em;margin-top:8px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pill{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill b{color:var(--lamp)}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-family:var(--display);font-size:18px;color:var(--ink);background:var(--lamp);box-shadow:0 5px 0 #b3841a;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b3841a}
+.btn.hot{background:var(--hot);box-shadow:0 5px 0 #a8431b;color:#fff}
+.btn.ghost{background:transparent;color:var(--line);box-shadow:none;border:2px solid rgba(255,255,255,.3);font-size:14px;padding:8px 14px}
+.worlds{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.world{position:relative;text-align:left;border:0;border-radius:18px;padding:16px 14px 14px;background:var(--paper);color:var(--ink);overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.35);min-height:150px;display:flex;flex-direction:column;gap:6px}
+.world::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--c)}
+.world h3{font-size:19px;line-height:1.05;margin-top:6px}
+.world p{margin:0;font-size:13px;line-height:1.35;color:#41505f}
+.world .st{margin-top:auto;font-size:22px;letter-spacing:3px;color:#c9c3b0}
+.world .st i{font-style:normal;color:var(--lamp);text-shadow:0 1px 0 #b3841a}
+.world:active{transform:translateY(3px)}
+.locker{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ballbtn{width:54px;height:54px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.08);display:grid;place-items:center;padding:0}
+.ballbtn[aria-pressed=true]{border-color:var(--lamp)}
+.ballbtn[disabled]{opacity:.35;cursor:not-allowed}
+.lock-note{font-size:13px;opacity:.75;margin:8px 0 0}
+.foot{margin-top:28px;display:flex;justify-content:center}
+/* run */
+.track{position:relative;margin:36px 0 18px;background:linear-gradient(var(--grass),var(--grass2));border-radius:14px;height:88px;display:flex;border:3px solid var(--line);overflow:visible}
+.cell{flex:1;position:relative;border-right:2px dashed rgba(255,255,255,.35);display:grid;place-items:center}
+.cell:nth-child(even){background:rgba(0,0,0,.08)}
+.cell:last-child{border-right:0}
+.cell svg{width:78%;max-width:44px;height:auto;transition:transform .5s,opacity .5s}
+.cell.done svg{transform:translateY(14px) rotate(70deg);opacity:.25}
+.cell .n{position:absolute;bottom:2px;font-size:10px;font-weight:800;opacity:.7}
+.cell.now{box-shadow:inset 0 0 0 3px var(--lamp);border-radius:6px}
+.ball{position:absolute;top:-30px;width:38px;height:38px;transition:left .6s cubic-bezier(.4,.1,.3,1);z-index:2;filter:drop-shadow(0 4px 2px rgba(0,0,0,.4))}
+.ball.hop{animation:hop .6s}
+.ball.bonk{animation:bonk .45s}
+@keyframes hop{0%{transform:translateY(0)}45%{transform:translateY(-34px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes bonk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px 18px 18px;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+.skill{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--hot);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt{font-size:clamp(20px,5vw,26px);font-weight:600;line-height:1.3;margin:8px 0 10px}
+.big{font-family:var(--display);font-size:clamp(34px,10vw,52px);text-align:center;margin:8px 0 14px;letter-spacing:.04em}
+.viz{display:block;margin:6px auto 12px;max-width:100%}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{min-height:68px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font-size:clamp(20px,5.4vw,28px);font-weight:800;padding:8px 10px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,background .15s}
+.choice:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.choice.no{background:#ffd9dd;border-color:var(--bad);color:var(--bad);box-shadow:none;opacity:.6}
+.choice.yes{background:#c9f5d9;border-color:var(--good);color:#0c6b34;box-shadow:none}
+.msg{min-height:44px;margin:12px 2px 0;font-weight:600;font-size:16px;line-height:1.35}
+.msg.bad{color:var(--bad)}.msg.good{color:#0c6b34}
+.hear{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.bond text{font:400 26px var(--display);text-anchor:middle;fill:var(--ink)}
+.bond circle{fill:#fff;stroke:var(--ink);stroke-width:4}.bond line{stroke:var(--ink);stroke-width:4}
+.bond circle.q{fill:var(--lamp)}
+.coins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 14px}
+.coin{border-radius:50%;display:grid;place-items:center;font:400 15px var(--display);color:#3a2a10;border:4px solid rgba(0,0,0,.25);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
+.coin.c1{width:44px;height:44px;background:#d9804a}.coin.c5{width:50px;height:50px;background:#cfd6dc}
+.coin.c10{width:42px;height:42px;background:#e1e6ea}.coin.c25{width:60px;height:60px;background:#bcc5cc}
+.gv text{font:600 12px var(--body);fill:var(--ink)}
+/* penalty */
+.pen{position:relative;height:230px;margin:18px 0;border-radius:16px;background:linear-gradient(#0f2a45 0 60%,var(--grass) 60%);border:3px solid var(--line);overflow:hidden}
+.net{position:absolute;left:8%;right:8%;top:14%;height:62%;border:6px solid var(--line);border-bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 12px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 12px)}
+.zones{position:absolute;left:8%;right:8%;top:14%;height:62%;display:grid;grid-template-columns:1fr 1fr 1fr}
+.zone{background:transparent;border:0;border-right:2px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.8);font-family:var(--display);font-size:18px}
+.zone:last-child{border:0}.zone:hover{background:rgba(255,210,63,.18)}
+.keeper{position:absolute;top:36%;left:calc(50% - 22px);width:44px;height:70px;transition:left .35s,transform .35s;pointer-events:none}
+.keeper i{position:absolute;display:block}
+.keeper .h{left:9px;top:0;width:26px;height:24px;background:#f2c79b;border:3px solid var(--ink)}
+.keeper .b{left:4px;top:24px;width:36px;height:30px;background:var(--hot);border:3px solid var(--ink)}
+.keeper .a1{left:-10px;top:24px;width:14px;height:10px;background:var(--hot);border:3px solid var(--ink)}
+.keeper .a2{left:40px;top:24px;width:14px;height:10px;background:var(--hot);border:3px solid var(--ink)}
+.keeper .l{left:8px;top:54px;width:28px;height:14px;background:var(--navy2);border:3px solid var(--ink)}
+.pball{position:absolute;bottom:8px;left:calc(50% - 17px);width:34px;height:34px;transition:left .5s,bottom .5s,transform .5s}
+.result{text-align:center}
+.stars{font-size:64px;letter-spacing:6px;color:#3b4d60;margin:6px 0}
+.stars i{font-style:normal}.stars i.on{color:var(--lamp);text-shadow:0 4px 0 #b3841a}
+.up{background:rgba(255,210,63,.14);border:2px solid var(--lamp);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden}
+th,td{padding:10px 10px;text-align:left;border-bottom:1px solid #e6e0cc}
+th{background:var(--navy2);color:var(--line);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+td.lv{letter-spacing:3px;color:var(--hot)}
+.hidden{display:none!important}
+.confetti{position:fixed;top:-10px;width:10px;height:14px;animation:fall 1.8s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (max-width:420px){.worlds{gap:10px}.world{padding:14px 10px 12px}.choices{gap:9px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function opts(ans,cands,n=4){const seen=new Set([String(ans)]),out=[ans];
+  for(const c of shuffle(cands)){const k=String(c);if(typeof ans==='number'&&!(c>=0))continue;if(!seen.has(k)){seen.add(k);out.push(c);if(out.length===n)return shuffle(out)}}
+  if(typeof ans==='number'){let t=1;while(out.length<n){const c=ans+t*(t%2?1:-1)*rnd(1,3);t++;const k=String(c);if(c>=0&&!seen.has(k)){seen.add(k);out.push(c)}}}
+  return shuffle(out)}
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n){if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+words(n%100):'');
+  return ONES[Math.floor(n/1000)]+' thousand'+(n%1000?' '+words(n%1000):'')}
+function distNum(n){const s=String(n),c=[];
+  for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const a=s.split('');[a[i],a[j]]=[a[j],a[i]];if(a[0]!=='0')c.push(+a.join(''))}
+  c.push(n+1,n-1,n+10,n-10,n+100,n-100);
+  return c.filter(x=>x>0&&x!==n&&String(x).length===s.length)}
+
+/* ---------- content generators ---------- */
+const SKILLS={
+ bond:'Number bonds',add:'Addition',missing:'Missing numbers',tf:'True or false',
+ expand:'Tens and ones',build:'Building numbers',words:'Number names',skip:'Skip counting',
+ vce:'Silent-e words',rhyme:'Word families',ending:'-ed and -ing',sight:'say, says, said',cloze:'Fill the sentence',
+ coins:'Counting coins',ruler:'Measuring inches',graph:'Bar graphs',story:'Story problems'};
+const WORLDS=[];
+
+function bondSVG(v,q){const t=(i,x,y)=>`<circle class="${q===i?'q':''}" cx="${x}" cy="${y}" r="29"/>`;
+  const x=(i,X,Y)=>`<text x="${X}" y="${Y+9}">${q===i?'?':v[i]}</text>`;
+  return `<svg class="viz bond" viewBox="0 0 200 150" width="230" role="img" aria-label="Number bond"><line x1="100" y1="50" x2="55" y2="96"/><line x1="100" y1="50" x2="145" y2="96"/>${t(0,100,32)}${t(1,55,112)}${t(2,145,112)}${x(0,100,32)}${x(1,55,112)}${x(2,145,112)}</svg>`}
+const GEN={
+ bond(L){let w,a;if(L===1){w=rnd(5,12);a=rnd(1,w-1)}else if(L===2){w=rnd(13,30);a=rnd(3,w-3)}else{w=rnd(30,99);a=rnd(10,w-5)}
+  const b=w-a,hideWhole=L>1&&Math.random()<.25,v=[w,a,b];let q,ans,hint;
+  if(hideWhole){q=0;ans=w;hint=`Add the two parts: ${a} + ${b} = ${w}.`}else{q=Math.random()<.5?1:2;ans=v[q];const known=v[q===1?2:1];hint=`Take the known part away from the whole: ${w} − ${known} = ${ans}.`}
+  return{prompt:'Find the missing number. The big circle is the whole.',visual:bondSVG(v,q),answer:ans,choices:opts(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10].filter(x=>x>=0)),hint}},
+ add(L){let a,b;if(L===1){if(Math.random()<.3){a=b=rnd(2,10)}else{a=rnd(1,12);b=rnd(1,Math.min(12,20-a))}}
+  else if(L===2){a=rnd(11,60);b=Math.random()<.5?rnd(1,9):rnd(1,4)*10}
+  else{do{a=rnd(11,59);b=rnd(11,39)}while(a%10+b%10<10)}
+  const s=a+b;return{prompt:'Solve the addition.',big:`${a} + ${b} = ?`,answer:s,choices:opts(s,[s+1,s-1,s+10,s-10,s+2,s-2]),
+   hint:L===3?`Ones first: ${a%10} + ${b%10} = ${a%10+b%10}. Then the tens, plus the 1 you regrouped.`:L===2?`Keep the tens, add the ones.`:`Count up from the bigger number.`}},
+ missing(L){const mx=L===1?20:L===2?50:99;let b,a,ans,txt;
+  if(Math.random()<.5){a=rnd(Math.min(10,mx),mx);b=rnd(1,a-1);ans=a-b;txt=`${a} − ? = ${b}`}else{a=rnd(1,mx-2);b=rnd(a+1,mx);ans=b-a;txt=`? + ${a} = ${b}`}
+  return{prompt:'Which number makes it true?',big:txt,answer:ans,choices:opts(ans,[ans+1,ans-1,ans+2,ans+10,ans-10,a,b].filter(x=>x>=0)),hint:`Think of a number bond: the whole is ${Math.max(a,b)}.`}},
+ tf(L){const mx=L===1?12:L===2?40:59;const a=rnd(2,mx),b=rnd(2,L===1?8:mx);const s=a+b;const t=Math.random()<.5;
+  const shown=t?s:pick([s+1,s-1,s+10,s-10,s+2].filter(x=>x>0));
+  return{prompt:'Is this equation true or false?',big:`${a} + ${b} = ${shown}`,answer:t?'True':'False',choices:['True','False'],hint:`${a} + ${b} is really ${s}.`}},
+ expand(L){if(L===1){const n=rnd(11,99);const o=n%10,t=n-o;return{prompt:'Fill in the tens and ones.',big:`${n} = ${t} + ?`,answer:o,choices:opts(o,[o+1,o-1,Math.floor(n/10),t,o+2].filter(x=>x>=0)),hint:`${n} is ${t} and ${o} more.`}}
+  const n=rnd(101,999);const h=Math.floor(n/100),t=Math.floor(n/10)%10,o=n%10;
+  if(L===2){const m=Math.random()<.5;const ans=m?t*10:o;return{prompt:'Fill in the missing part.',big:m?`${n} = ${h*100} + ? + ${o}`:`${n} = ${h*100} + ${t*10} + ?`,answer:ans,choices:opts(ans,m?[t,t*10+10,t*100,o]:[o+1,o-1,t,h]),hint:`Each digit has a place: hundreds, tens, ones.`}}
+  const digs=[h,t,o];const okp=[0,1,2].filter(p=>digs[p]!==0&&digs.filter(x=>x===digs[p]).length===1);if(!okp.length)return GEN.expand(L);const pos=pick(okp);const d=digs[pos],ans=d*[100,10,1][pos];
+  return{prompt:`What is the value of the <b>${d}</b> in <b>${n}</b>?`,answer:ans,choices:opts(ans,[d,d*10,d*100,d*1000].concat(digs.filter(x=>x!==d))),hint:`Look at which place the ${d} sits in: ${['hundreds','tens','ones'][pos]}.`}},
+ build(L){let h=0,t=rnd(1,9),o=rnd(1,9);if(L>1){h=rnd(1,9);t=rnd(1,9)}if(L===3&&Math.random()<.5)t=0;
+  const n=h*100+t*10+o;let parts=[];if(h)parts.push([h,h===1?'hundred':'hundreds']);if(t||L<3)parts.push([t,t===1?'ten':'tens']);parts.push([o,o===1?'one':'ones']);
+  if(L>=2)parts=shuffle(parts);const txt=parts.map(p=>`${p[0]} ${p[1]}`).join(' ');
+  return{prompt:`${txt} = ?`,answer:n,choices:opts(n,distNum(n)),hint:`Hundreds are the 1st digit, tens the 2nd, ones the 3rd. Use 0 if a place is empty.`}},
+ words(L){const n=L===1?rnd(11,99):L===2?rnd(100,999):rnd(100,1999);const dir=Math.random()<.5;const d=distNum(n);
+  if(dir)return{prompt:'Which number matches?',big:words(n),answer:n,choices:opts(n,d),hint:'Say it slowly, one chunk at a time.'};
+  const nm=words(n);return{prompt:'Which number name matches?',big:String(n),answer:nm,choices:opts(nm,d.map(words)),hint:'Break the number into hundreds, tens and ones.',small:true}},
+ skip(L){let st,step,dir=1;if(L===1){step=10;st=rnd(1,6)*10}else if(L===2){step=5;st=rnd(1,10)*5}else{step=pick([10,100,10]);st=step===100?rnd(1,5)*100:rnd(11,49);if(Math.random()<.4)dir=-1}
+  const seq=[0,1,2,3].map(i=>st+dir*i*step),ans=st+dir*4*step;
+  if(ans<0)return GEN.skip(L);
+  return{prompt:`Count by ${step}s${dir<0?' backwards':''}. What comes next?`,big:seq.join(', ')+', ?',answer:ans,choices:opts(ans,[ans+step,ans-step,ans+1,ans-1,ans+10].filter(x=>x>=0)),hint:`Each step changes by ${step}.`,small:true}},
+ vce(L){const pairs=[['cap','cape'],['tub','tube'],['hop','hope'],['kit','kite'],['pin','pine'],['mad','made'],['rid','ride'],['not','note'],['cut','cute'],['plan','plane']];
+  const nl=['nape','hade','mide','nipe','dote','fute','pake','lide','bope','rame'],ns=['sig','lat','sug','nen','tid','nup','sim','hon','sud','dem','san','fab','pon','gid','lud','yom','hup','dib','vot','swin','bab','skut','hap','fisp','stut'];
+  const wantLong=Math.random()<.7;let longs,shorts;
+  if(L===1){const p=shuffle(pairs);longs=p.map(x=>x[1]);shorts=p.map(x=>x[0])}else{longs=nl;shorts=ns}
+  const ans=wantLong?pick(longs):pick(shorts),others=shuffle(wantLong?shorts:longs).slice(0,2);
+  const ch=shuffle([ans,...others]);
+  return{prompt:(L>1?'Silly-word alert! ':'')+`Which word has a <b>${wantLong?'LONG':'SHORT'}</b> vowel sound?`,answer:ans,choices:ch,say:ch,hint:wantLong?'A silent e at the end makes the vowel say its name.':'No silent e, so the vowel stays short.',text:true}},
+ rhyme(L){const fam={ind:['kind','find','mind','bind','blind','grind'],old:['hold','fold','cold','gold','told','sold'],ild:['wild','mild','child'],ost:['most','host','post','ghost']};
+  const near={ind:['kin','king','kid','kit'],old:['hole','hood','hop','hot'],ild:['mill','will','wide','wilt'],ost:['mist','mast','must','moat']};
+  const far=['cat','sun','lamp','fish','jump','tent','drum','frog','nest'];const k=pick(L===1?['ind','old']:Object.keys(fam));
+  const f=shuffle(fam[k]),t=f[0],ans=f[1];const d=shuffle(L===3?near[k]:far).slice(0,3);
+  return{prompt:`Which word is in the same family as <b>${t}</b>?`,answer:ans,choices:shuffle([ans,...d]),say:[t],hint:`Words in the -${k} family end with the same sounds.`,text:true}},
+ ending(L){const bank=L===1?['jump','play','help','walk','cook','paint','kick']:L===2?['make','bake','hope','ride','use','dance','race','shine']:['hop','run','sit','stop','clap','hug','plan','swim','skip'];
+  const w=pick(bank),suf=pick(['ing','ed']);const drop=w.endsWith('e'),dbl=L===3;
+  const base=drop?w.slice(0,-1):w,last=w[w.length-1];
+  const right=dbl?w+last+suf:drop?base+suf:w+suf;
+  const c=[w+suf,base+suf,w+last+suf,w+'e'+suf,w+suf[0]+suf].filter(x=>x!==right);
+  return{prompt:`Add <b>-${suf}</b> to <b>${w}</b>.`,answer:right,choices:opts(right,c),hint:dbl?'Short word, one vowel, one consonant: double the last letter.':drop?'Drop the silent e before adding the ending.':'Just add the ending.',text:true}},
+ sight(){const b=[['I like to ___ hello to my friends.','say'],['Yesterday, Coach ___ we did a great job.','said'],['Every morning, Mom ___ good luck.','says'],['Aayam is ___ the words out loud.','saying'],['Tomorrow I will ___ thank you.','say'],['The ref ___, "Time is up!" a minute ago.','said'],['Dad ___ it is time for bed every night.','says'],['Mia is ___ sorry right now.','saying'],['What did you ___ to the goalie?','say']];
+  const [s,a]=pick(b);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:shuffle(['say','says','said','saying']),hint:'Look for clues: yesterday, every day, right now, or tomorrow.',text:true}},
+ cloze(L){const b=[[1,'The coach blew her ___ to start the game.','whistle','rocket','leaf'],[1,'Max tied his ___ before the game.','cleats','clouds','ladders'],[1,'We were so ___ when our team won the cup.','happy','heavy','hollow'],[1,'After the game, the players drank cold ___.','water','pencils','shoes'],
+  [2,'Yesterday, Mia ___ the ball to her friend.','passed','pass','passing'],[2,'The boys ___ soccer at recess every day.','play','plays','playing'],[2,'The goalie ___ the ball every time.','catches','catch','catching'],[2,'Dad will ___ us to practice in the car.','drive','dive','drip'],[2,'The sun was hot, so we sat in the ___ to rest.','shade','cheese','wheel'],
+  [3,'Ben was ___ because he lost his favorite shoe.','sad','sand','said'],[3,'The ball rolled ___ the hill and into the lake.','down','doll','dawn'],[3,'Please ___ the door when you leave.','close','clothes','cloud'],[3,'I can\'t ___ for the game on Friday!','wait','weight','wheat'],[3,'We took a ___ at the rest stop.','break','brake','bread']];
+  const pool=b.filter(x=>x[0]<=L&&x[0]>=Math.max(1,L-1));const it=pick(pool.length?pool:b);
+  return{prompt:it[1].replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:it[2],choices:shuffle([it[2],it[3],it[4]]),hint:'Read the whole sentence. Which word makes sense?',text:true,cols:1}},
+ coins(L){const set=L===1?[10,5,1]:[25,10,5,1];const mx=L===1?40:L===2?70:99;let cs,t;
+  do{cs=[];const n=rnd(3,L===3?6:5);for(let i=0;i<n;i++)cs.push(pick(L===3?[25,25,10,10,5,1]:set));t=cs.reduce((a,b)=>a+b,0)}while(t>mx||(L>1&&!cs.includes(25)&&Math.random()<.5));
+  cs.sort((a,b)=>b-a);const vis=`<div class="coins">${cs.map(c=>`<div class="coin c${c}">${c}¢</div>`).join('')}</div>`;
+  return{prompt:'How many cents in all?',visual:vis,answer:t,choices:opts(t,[t+5,t-5,t+10,t-10,t+1,t-1].filter(x=>x>0)),hint:'Count the biggest coins first, then the smaller ones.',cents:true}},
+ ruler(L){const N=L===1?6:12;const s=L===3?rnd(1,4):0;const len=rnd(2,Math.min(N-s,L===1?6:9));const e=s+len;const sc=330/N,x=i=>25+i*sc;
+  let g='';for(let i=0;i<=N;i++)g+=`<line x1="${x(i)}" y1="62" x2="${x(i)}" y2="${i%1?72:80}" stroke="#0b1a2b" stroke-width="2"/><text x="${x(i)}" y="102" text-anchor="middle">${i}</text>`;
+  const svg=`<svg class="viz gv" viewBox="0 0 380 112" width="380" role="img" aria-label="A pencil on a ruler"><rect x="12" y="58" width="356" height="30" rx="4" fill="#f0d9a0" stroke="#0b1a2b" stroke-width="2"/>${g}<rect x="${x(s)}" y="22" width="${len*sc-14}" height="26" fill="#ffd23f" stroke="#0b1a2b" stroke-width="2"/><polygon points="${x(e)-14},22 ${x(e)},35 ${x(e)-14},48" fill="#f2c79b" stroke="#0b1a2b" stroke-width="2"/><line x1="${x(s)}" y1="14" x2="${x(s)}" y2="62" stroke="#d7263d" stroke-dasharray="3 3" stroke-width="2"/>${L<3?`<line x1="${x(e)}" y1="14" x2="${x(e)}" y2="62" stroke="#d7263d" stroke-dasharray="3 3" stroke-width="2"/>`:''}</svg>`;
+  return{prompt:'How many inches long is the pencil?',visual:svg,answer:len,choices:opts(len,[len+1,len-1,e,len+2,s].filter(x=>x>0)),hint:L===3?`It starts at ${s}, not 0. End minus start: ${e} − ${s} = ${len}.`:`Line the left end up with 0 and read the number at the tip.`}},
+ graph(L){const names=['Sam','Jo','Max','Lee'],step=L===1?2:L===2?2:4,mxv=L===1?12:L===2?20:40;const vals=names.map(()=>rnd(1,mxv/step)*step);
+  const top=Math.ceil(Math.max(...vals)/step/ (L===3?2:2))*step*2;const M=Math.max(top,Math.max(...vals)),H=130,W=52;
+  let g='';for(let v=0;v<=M;v+=step*2){const y=170-v/M*H;g+=`<line x1="38" y1="${y}" x2="350" y2="${y}" stroke="#d6d0b8"/><text x="32" y="${y+4}" text-anchor="end">${v}</text>`}
+  const bars=vals.map((v,i)=>`<rect x="${58+i*74}" y="${170-v/M*H}" width="${W}" height="${v/M*H}" fill="${['#ff6b35','#2d9cdb','#9b51e0','#1fa856'][i]}" stroke="#0b1a2b" stroke-width="2"/><text x="${58+i*74+W/2}" y="188" text-anchor="middle">${names[i]}</text>`).join('');
+  const svg=`<svg class="viz gv" viewBox="0 0 360 198" width="360" role="img" aria-label="Bar graph of goals">${g}${bars}</svg>`;
+  const i=rnd(0,3);let j;do{j=rnd(0,3)}while(j===i);let q,ans,hint;
+  if(L===1){q=`How many goals did <b>${names[i]}</b> score?`;ans=vals[i];hint='Find the top of the bar, then read across to the number.'}
+  else if(L===2){q=`How many <b>more</b> goals did ${names[i]} score than ${names[j]}?`;ans=Math.abs(vals[i]-vals[j]);const a=vals[i]>=vals[j]?i:j,b=a===i?j:i;q=`How many <b>more</b> goals did ${names[a]} score than ${names[b]}?`;hint=`${vals[a]} − ${vals[b]} = ${ans}.`}
+  else{q=`How many goals did ${names[i]} and ${names[j]} score <b>together</b>?`;ans=vals[i]+vals[j];hint=`${vals[i]} + ${vals[j]} = ${ans}.`}
+  if(L===2&&ans===0)return GEN.graph(L);
+  return{prompt:q,visual:svg,answer:ans,choices:opts(ans,[ans+step,ans-step,ans+2,ans-2,vals[i],vals[j]].filter(x=>x>=0)),hint}},
+ story(L){const who=pick(['Sam','Mia','Leo','Zoe','Aayam']),thing=pick(['soccer balls','cones','jerseys','water bottles','stickers']);let q,a,hint;
+  if(L===1){const x=rnd(3,10),y=rnd(2,9);if(Math.random()<.5){q=`${who} had ${x} ${thing}. A friend gave ${who} ${y} more. How many now?`;a=x+y;hint='Joining means add.'}else{const t=x+y;q=`${who} had ${t} ${thing} and gave away ${y}. How many are left?`;a=x;hint='Taking away means subtract.'}}
+  else if(L===2){const x=rnd(11,60),y=pick([10,20,5,15]);if(Math.random()<.5){q=`${who} had ${x} ${thing}. Then ${y} more came in. How many in all?`;a=x+y;hint='Joining means add.'}else{q=`${who} had ${x+y} ${thing}. ${y} were lost. How many are left?`;a=x;hint='Separating means subtract.'}}
+  else{const x=rnd(21,60),y=rnd(11,38);if(Math.random()<.5){q=`${who} has ${x+y} ${thing}. Sam has ${x}. How many <b>more</b> does ${who} have?`;a=y;hint='Compare: subtract the smaller from the bigger.'}else{const z=rnd(5,15);q=`${who} had ${x} ${thing}, then got ${y} more and gave away ${z}. How many now?`;a=x+y-z;hint=`Two steps: ${x} + ${y} = ${x+y}, then take away ${z}.`}}
+  return{prompt:q,answer:a,choices:opts(a,[a+1,a-1,a+10,a-10,a+2].filter(x=>x>=0)),hint}}
+};
+
+/* ---------- v2 generators (from Seesaw and worksheet review) ---------- */
+Object.assign(SKILLS,{sub:'Subtraction',tenmore:'10 more, 10 less',blocks:'Base-ten blocks',regroup:'Moving place values',cmp:'Compare numbers',order:'Order numbers',
+ nonsense:'Real or silly words',cm:'Centimeters',picto:'Picture graphs',clock:'Telling time',share:'Equal shares'});
+const NS='http://www.w3.org/2000/svg';
+function blocksSVG(h,t,o){let x=6,g='';
+  for(let i=0;i<h;i++){g+=`<rect x="${x}" y="8" width="34" height="34" fill="#2d9cdb" stroke="#0b1a2b" stroke-width="2"/>`;for(let k=1;k<4;k++)g+=`<line x1="${x+k*8.5}" y1="8" x2="${x+k*8.5}" y2="42" stroke="#0b1a2b" stroke-width=".6" opacity=".5"/><line x1="${x}" y1="${8+k*8.5}" x2="${x+34}" y2="${8+k*8.5}" stroke="#0b1a2b" stroke-width=".6" opacity=".5"/>`;x+=38}
+  if(h)x+=8;
+  for(let i=0;i<t;i++){g+=`<rect x="${x}" y="8" width="8" height="34" fill="#1fa856" stroke="#0b1a2b" stroke-width="1.5"/>`;x+=12}
+  if(t)x+=8;
+  for(let i=0;i<o;i++){g+=`<rect x="${x+(i%3)*10}" y="${8+Math.floor(i/3)*10}" width="8" height="8" fill="#ffd23f" stroke="#0b1a2b" stroke-width="1.5"/>`}
+  return `<svg class="viz" viewBox="0 0 360 52" width="360" role="img" aria-label="${h} hundreds, ${t} tens, ${o} ones in base-ten blocks">${g}</svg>`}
+function clockSVG(h,m){let g=`<circle cx="80" cy="80" r="74" fill="#fff" stroke="#0b1a2b" stroke-width="4"/>`;
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;g+=`<text x="${80+Math.sin(a)*52}" y="${85-Math.cos(a)*52}" text-anchor="middle" font-family="Bungee,sans-serif" font-size="13" fill="#0b1a2b">${i}</text>`}
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=i%5?68:64;g+=`<line x1="${80+Math.sin(a)*r1}" y1="${80-Math.cos(a)*r1}" x2="${80+Math.sin(a)*72}" y2="${80-Math.cos(a)*72}" stroke="#0b1a2b" stroke-width="${i%5?1:2}"/>`}
+  const ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;
+  g+=`<line x1="80" y1="80" x2="${80+Math.sin(ha)*28}" y2="${80-Math.cos(ha)*28}" stroke="#d7263d" stroke-width="6" stroke-linecap="round"/><line x1="80" y1="80" x2="${80+Math.sin(ma)*42}" y2="${80-Math.cos(ma)*42}" stroke="#0b1a2b" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="80" r="5" fill="#0b1a2b"/>`;
+  return `<svg class="viz" viewBox="0 0 160 160" width="190" role="img" aria-label="Clock showing ${h}:${String(m).padStart(2,'0')}">${g}</svg>`}
+function shareSVG(shape,n,shaded){const c=['#ffd23f','#fff'];let g='';
+  if(shape==='rect'){const w=200/n;for(let i=0;i<n;i++)g+=`<rect x="${20+i*w}" y="14" width="${w}" height="90" fill="${i<shaded?c[0]:c[1]}" stroke="#0b1a2b" stroke-width="3"/>`}
+  else{const a0=-Math.PI/2;for(let i=0;i<n;i++){const a=a0+i*2*Math.PI/n,b=a0+(i+1)*2*Math.PI/n,P=(t)=>[120+Math.cos(t)*50,60+Math.sin(t)*50];const p=P(a),q=P(b);
+    g+=n===2?`<path d="M120 60 L${p[0]} ${p[1]} A50 50 0 0 1 ${q[0]} ${q[1]} Z" fill="${i<shaded?c[0]:c[1]}" stroke="#0b1a2b" stroke-width="3"/>`:`<path d="M120 60 L${p[0]} ${p[1]} A50 50 0 0 1 ${q[0]} ${q[1]} Z" fill="${i<shaded?c[0]:c[1]}" stroke="#0b1a2b" stroke-width="3"/>`}}
+  return `<svg class="viz" viewBox="0 0 240 118" width="260" role="img" aria-label="A shape split into ${n} equal parts, ${shaded} shaded">${g}</svg>`}
+const FRAC={2:'halves',3:'thirds',4:'fourths'};
+Object.assign(GEN,{
+ sub(L){let a,b;if(L===1){a=rnd(11,20);b=rnd(2,Math.min(9,a-1))}else if(L===2){a=rnd(21,99);b=Math.random()<.5?rnd(1,9):rnd(1,Math.floor(a/10)-1)*10;if(b<1)b=rnd(1,9);if(a%10<b%10&&b<10)a=Math.floor(a/10)*10+rnd(b,9)}
+  else{do{a=rnd(31,99);b=rnd(11,a-10)}while(a%10>=b%10)}
+  const d=a-b;return{prompt:'Solve the subtraction.',big:`${a} − ${b} = ?`,answer:d,choices:opts(d,[d+1,d-1,d+10,d-10,d+2,d-2]),
+   hint:L===3?`Take away the tens first: ${a} − ${Math.floor(b/10)*10} = ${a-Math.floor(b/10)*10}. Then take away ${b%10} more.`:L===2?'Keep the tens, subtract the ones. Or hop back on a number line.':`Count back from ${a}, or think of a number bond for ${a}.`}},
+ tenmore(L){const more=Math.random()<.5;let n,k;if(L===1){n=rnd(10,89);k=10}else if(L===2){n=rnd(110,889);k=10}else{n=rnd(210,890);k=Math.random()<.5?100:10}
+  const ans=more?n+k:n-k;return{prompt:`What is <b>${k} ${more?'more':'less'}</b> than <b>${n}</b>?`,answer:ans,choices:opts(ans,[ans+10,ans-10,ans+1,ans-1,ans+100,ans-100,n+(more?-k:k)]),
+   hint:k===100?`${more?'More':'Less'} 100 changes only the hundreds digit.`:`${more?'More':'Less'} 10 changes only the tens digit.`}},
+ blocks(L){const h=L===1?0:rnd(1,L===2?3:5),t=L===3&&Math.random()<.2?0:rnd(L===1?1:0,9),o=rnd(0,9);const n=h*100+t*10+o;if(n<11)return GEN.blocks(L);
+  return{prompt:'What number do the blocks show?',visual:blocksSVG(h,t,o),answer:n,choices:opts(n,distNum(n).concat([h*100+o,t*10+o])),hint:'Big squares are hundreds, long rods are tens, small cubes are ones.'}},
+ regroup(L){if(L<3){const h=L===1?rnd(1,2):rnd(2,6),t=rnd(1,9),o=rnd(1,9),n=h*100+t*10+o,ans=h*10+t;
+   return{prompt:`Show <b>${n}</b> using only tens and ones.`,big:`${n} = ? tens + ${o} ones`,answer:ans,choices:opts(ans,[h,t,ans+10,ans-1,ans+1,ans+10]),hint:`${h} hundreds is ${h*10} tens. Add the ${t} tens you already have: ${h*10} + ${t} = ${ans}.`,small:true}}
+  const h=rnd(1,4),t=rnd(8,16),o=rnd(1,9),n=h*100+t*10+o;
+  return{prompt:`${h} hundred${h>1?'s':''}, ${t} tens and ${o} ones. What number is that?`,answer:n,choices:opts(n,[h*100+t+o,h*100+t*10,(h+1)*100+o,n+100,n-100,n+10]),hint:`${t} tens is ${t*10}. Add: ${h*100} + ${t*10} + ${o} = ${n}.`}},
+ cmp(L){let a,b;if(L===1){a=rnd(11,99);do{b=rnd(11,99)}while(Math.abs(a-b)<2&&Math.random()<.9)}
+  else if(L===2){a=rnd(110,899);b=Math.random()<.5?rnd(110,899):a+pick([-1,1])*rnd(10,60)*(Math.random()<.5?10:1)}
+  else{a=rnd(210,890);b=Math.random()<.2?a:Math.floor(a/100)*100+rnd(0,99)}
+  if(b<=0)b=a+7;let sym=a>b?'>':a<b?'<':'=';let sa=String(a);
+  if(L===3&&Math.random()<.4){const h=Math.floor(a/100)*100,t=Math.floor(a/10)%10*10,o=a%10;sa=`${h} + ${t} + ${o}`}
+  return{prompt:'Which sign goes in the middle?',big:`${sa} ? ${b}`,answer:sym,choices:['>','<','='],hint:'Compare the hundreds first. If they match, compare the tens, then the ones. The sign opens toward the bigger number.',cols:3}},
+ order(L){let ns;const d=(f)=>{const s=new Set();while(s.size<3)s.add(f());return [...s]};
+  if(L===1)ns=d(()=>rnd(11,99));else if(L===2)ns=d(()=>rnd(110,899));else{const h=rnd(2,8)*100;ns=d(()=>h+rnd(10,99))}
+  const asc=L<3||Math.random()<.5,sorted=ns.slice().sort((a,b)=>asc?a-b:b-a),ans=sorted.join(', ');
+  const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p=>p.map(i=>ns[i]).join(', ')).filter(x=>x!==ans);
+  return{prompt:`Which list is in order from <b>${asc?'least to greatest':'greatest to least'}</b>?`,answer:ans,choices:shuffle([ans,...shuffle(perms).slice(0,3)]),hint:`${asc?'Start with the smallest':'Start with the biggest'}. Compare hundreds, then tens.`,text:true,cols:1}},
+ nonsense(L){const real1=['grain','book','juice','tray','pie','chunk','throne','phrase','sigh','fright','ghost','sky','style','myth','scheme','chrome'],
+  real2=['robot','delay','remain','protect','decide','program','minus','nomad','donate','begin'],sil=['dage','torm','chot','nirk','hent','sarp','wune','skeld','thoom','strem','glold','nupe','trast','blum','korm','wirt','brab','theb','vink','gurp','frilt','sprim','whead','daith'];
+  if(L===1){const a=pick(real1),ch=shuffle([a,...shuffle(sil).slice(0,2)]);return{prompt:'Which one is a <b>real</b> word?',answer:a,choices:ch,say:ch,hint:'Sound it out. Real words have a meaning. Silly words do not.',text:true}}
+  if(L===2){const s=pick(sil),ch=shuffle([s,...shuffle(real1).slice(0,2)]);return{prompt:'Which one is a <b>silly</b> word that is not real?',answer:s,choices:ch,say:ch,hint:'Two are real words you know. One is made up.',text:true}}
+  const a=pick(real2),ch=shuffle([a,...shuffle(sil).slice(0,2)]);return{prompt:'Which one is a <b>real</b> word?',answer:a,choices:ch,say:ch,hint:'Split a long word into chunks, then check if it means something.',text:true}},
+ cm(L){const r=GEN.ruler(L);r.prompt='How many <b>centimeters</b> long is the pencil?';r.hint=r.hint.replace('inches','centimeters');return r},
+ picto(L){const key=L===1?2:L===2?5:10,n=['Fish','Dog','Cat','Bird'],c=n.map(()=>rnd(1,L===3?7:6));let g='';
+  c.forEach((k,i)=>{g+=`<text x="4" y="${26+i*30}" font-size="14">${n[i]}</text>`;for(let j=0;j<k;j++)g+=`<circle cx="${80+j*26}" cy="${21+i*30}" r="10" fill="${['#ff6b35','#2d9cdb','#9b51e0','#1fa856'][i]}" stroke="#0b1a2b" stroke-width="2"/>`});
+  g+=`<text x="4" y="146" font-size="13" font-weight="800">Each ● = ${key} votes</text>`;
+  const svg=`<svg class="viz gv" viewBox="0 0 300 152" width="330" role="img" aria-label="Picture graph, each circle is ${key} votes">${g}</svg>`;
+  const i=rnd(0,3);let j;do{j=rnd(0,3)}while(j===i);let q,ans,hint;
+  if(L<3){q=`How many votes did <b>${n[i]}</b> get?`;ans=c[i]*key;hint=`Count the circles, then skip count by ${key}: ${c[i]} × ${key} = ${ans}.`}
+  else if(Math.random()<.5){q=`How many votes did <b>${n[i]}</b> and <b>${n[j]}</b> get in all?`;ans=(c[i]+c[j])*key;hint=`Each circle is ${key}. ${c[i]+c[j]} circles = ${ans}.`}
+  else{const a=c[i]>=c[j]?i:j,b=a===i?j:i;q=`How many <b>more</b> votes did ${n[a]} get than ${n[b]}?`;ans=(c[a]-c[b])*key;hint=`Subtract the circles, then use the key: ${c[a]-c[b]} × ${key}.`;if(ans===0)return GEN.picto(L)}
+  return{prompt:q,visual:svg,answer:ans,choices:opts(ans,[ans+key,ans-key,c[i],c[i]*key+key,ans*2].filter(x=>x>=0)),hint}},
+ clock(L){let h=rnd(1,12),m=L===1?0:L===2?pick([0,15,30,45]):rnd(0,11)*5;if(L===3&&m%15===0)m+=5;if(m>=60)m=55;
+  const f=(a,b)=>`${a}:${String(b).padStart(2,'0')}`,ans=f(h,m),h2=h%12+1,hp=h===1?12:h-1;
+  const c=[f(h2,m),f(hp,m),f(h,(m+5)%60),f(h,(m+55)%60),f(m===0?12:m/5,(h%12)*5),f(h,m===30?0:30)];
+  return{prompt:'What time does the clock show?',visual:clockSVG(h,m),answer:ans,choices:opts(ans,c),hint:'The short red hand shows the hour. The long hand shows minutes: each number is 5 minutes.',text:true}},
+ share(L){const n=pick([2,3,4]),shape=pick(['rect','circle']);
+  if(L===1)return{prompt:'This shape is cut into equal parts. What are the parts called?',visual:shareSVG(shape,n,0),answer:FRAC[n],choices:shuffle(['halves','thirds','fourths']),hint:'2 equal parts are halves, 3 are thirds, 4 are fourths.',text:true};
+  if(L===2){return{prompt:'One equal part is colored. What fraction is colored?',visual:shareSVG(shape,n,1),answer:`1/${n}`,choices:shuffle(['1/2','1/3','1/4']),hint:`The shape has ${n} equal parts and 1 is colored: 1 out of ${n}.`,text:true}}
+  const k=rnd(1,n-1)||1,m=n===2?4:n;const ans=`${k}/${m}`;const alts=[`${m-k}/${m}`,`${k}/${m+1}`,`${m}/${k}`,`${k}/${m-1<2?m+2:m-1}`];
+  return{prompt:`How many parts are colored out of how many equal parts?`,visual:shareSVG(shape,m,k),answer:ans,choices:opts(ans,alts),hint:`Count the colored parts (${k}) over all the equal parts (${m}).`,text:true}}
+});
+
+/* ---------- categories ---------- */
+const SUBJECTS=['Math','Reading'];
+const plain=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+
+/* ---------- v4: skill tree, challenge generators ---------- */
+Object.assign(SKILLS,{add3:'Add 3-digit numbers',sub3:'Subtract 3-digit numbers'});
+const tally=(n,x,y)=>{let g='';const full=Math.floor(n/5),rem=n%5;for(let i=0;i<full;i++){const X=x+i*34;for(let k=0;k<4;k++)g+=`<line x1="${X+k*6}" y1="${y}" x2="${X+k*6}" y2="${y+22}" stroke="#0b1a2b" stroke-width="2.5"/>`;g+=`<line x1="${X-4}" y1="${y+18}" x2="${X+22}" y2="${y+4}" stroke="#0b1a2b" stroke-width="2.5"/>`}
+  for(let k=0;k<rem;k++){const X=x+full*34;g+=`<line x1="${X+k*6}" y1="${y}" x2="${X+k*6}" y2="${y+22}" stroke="#0b1a2b" stroke-width="2.5"/>`}return g};
+const CH={
+ c_add(){const a=rnd(120,899),b=rnd(11,99);if(a%10+b%10<10||a+b>=1000)return CH.c_add();const s=a+b;return{prompt:'Add. Watch for regrouping!',big:`${a} + ${b} = ?`,answer:s,choices:opts(s,[s+10,s-10,s+100,s-100,s+1,s-1]),hint:`Ones: ${a%10}+${b%10}=${a%10+b%10}, so regroup 1 ten. Then add the tens and hundreds.`}},
+ c_addmiss(){const b=rnd(40,99),a=rnd(11,b-12);if(a%10>b%10)return CH.c_addmiss();const ans=b-a;return{prompt:'Find the missing number.',big:`${a} + ? = ${b}`,answer:ans,choices:opts(ans,[ans+1,ans-1,ans+10,ans-10,a]),hint:`Count up from ${a} to ${b}, or subtract: ${b} − ${a}.`}},
+ c_groups(){const g=rnd(2,5),e=pick([2,5,10]),t=g*e;let v='';for(let i=0;i<g;i++){v+=`<circle cx="${30+i*52}" cy="30" r="22" fill="#fff" stroke="#0b1a2b" stroke-width="3"/>`;for(let k=0;k<Math.min(e,10);k++){v+=`<circle cx="${30+i*52+((k%5)-2)*7}" cy="${e>5?(k<5?21:37):30}" r="2.8" fill="#ff6b35"/>`}}
+  return{prompt:`${g} groups of ${e}. How many in all?`,visual:`<svg class="viz" viewBox="0 0 ${g*52+8} 60" width="${Math.min(330,g*52+8)}">${v}</svg>`,answer:t,choices:opts(t,[t+e,t-e,g+e,t+1,t-1,t+10]),hint:`Skip count by ${e}, ${g} times.`}},
+ c_sub(){let a,b;do{a=rnd(200,900);b=rnd(11,99)}while(a%10>=b%10);const d=a-b;return{prompt:'Subtract. You will need to regroup.',big:`${a} − ${b} = ?`,answer:d,choices:opts(d,[d+10,d-10,d+100,d-100,d+1,d-1]),hint:`Not enough ones, so trade 1 ten for 10 ones.`}},
+ c_submiss(){const b=rnd(11,39),c=rnd(11,59),a=b+c;return{prompt:'Find the missing number.',big:`? − ${b} = ${c}`,answer:a,choices:opts(a,[a+10,a-10,a+1,a-1,b,c]),hint:`Add back: ${c} + ${b} = ${a}.`}},
+ c_pv4(){const th=rnd(1,2),h=rnd(0,9),t=rnd(0,9),o=rnd(0,9),n=th*1000+h*100+t*10+o;const parts=[`${th} thousand`];if(h)parts.push(`${h} hundred${h>1?'s':''}`);if(t)parts.push(`${t} ${t>1?'tens':'ten'}`);if(o)parts.push(`${o} ${o>1?'ones':'one'}`);
+  return{prompt:`${parts.join(', ')}. What number is that?`,answer:n,choices:opts(n,distNum(n).concat([n+1000,n-1000])),hint:'Thousands, hundreds, tens, ones. Use 0 for an empty place.'}},
+ c_dv(){const n=rnd(1100,1999),s=String(n),pos=pick([1,2,3]),d=+s[pos];if(!d)return CH.c_dv();if(s.split('').filter(x=>x===s[pos]).length>1)return CH.c_dv();const ans=d*Math.pow(10,3-pos);
+  return{prompt:`What is the value of the <b>${d}</b> in <b>${n.toLocaleString('en-US')}</b>?`,answer:ans,choices:opts(ans,[d,d*10,d*100,d*1000]),hint:`The ${d} is in the ${['','hundreds','tens','ones'][pos]} place.`}},
+ c_cmpx(){const h=rnd(2,8),t=rnd(1,9),o=rnd(0,9);let n=h*100+t*10+o,m=n+pick([-20,-10,-1,0,1,10,20]);const e=`${h*100} + ${t*10} + ${o}`;const sym=n>m?'>':n<m?'<':'=';
+  return{prompt:'Which sign goes in the middle?',big:`${e} ? ${m}`,answer:sym,choices:['>','<','='],hint:`${e} is ${n}. Compare ${n} and ${m}.`,cols:3}},
+ c_change(){const p=rnd(11,49),pay=pick([50,50,75,99]);if(pay<=p)return CH.c_change();const d=pay-p;return{prompt:`An item costs ${p}¢. You pay ${pay}¢. How much change?`,answer:d,choices:opts(d,[d+5,d-5,d+10,d-10,p]),hint:`${pay} − ${p} = ${d}.`,cents:true}},
+ c_dollar(){const h=rnd(4,19)*5,d=100-h;return{prompt:`You have ${h}¢. How many more cents to make <b>$1.00</b>?`,answer:d,choices:opts(d,[d+5,d-5,d+10,d-10,h]),hint:`A dollar is 100¢. 100 − ${h} = ${d}.`,cents:true}},
+ c_elapsed(){const h=rnd(1,11),m=pick([0,15,30]),add=pick([[30,'30 minutes'],[15,'15 minutes'],[60,'1 hour']]);let tm=h*60+m+add[0];const H=Math.floor(tm/60)%12||12,M=tm%60;const f=(a,b)=>`${a}:${String(b).padStart(2,'0')}`,ans=f(H,M);
+  const c=[f(h,m),f(H%12+1,M),f(H,(M+30)%60),f(H===1?12:H-1,M),f(H,(M+15)%60)];return{prompt:`It is ${f(h,m)}. What time will it be in ${add[1]}?`,visual:clockSVG(h,m),answer:ans,choices:opts(ans,c),hint:add[0]===60?'1 hour later: the hour goes up by 1.':'Count on from the minute hand.',text:true}},
+ c_len(){const a=rnd(8,25),d=rnd(3,12),more=Math.random()<.5;const ans=more?a+d:a-d;if(ans<=0)return CH.c_len();return{prompt:`Rope A is ${a} inches long. Rope B is ${d} inches ${more?'longer':'shorter'}. How long is Rope B?`,answer:ans,choices:opts(ans,[a,d,ans+2,ans-2,a+d,Math.abs(a-d)]),hint:more?`Longer means add: ${a} + ${d}.`:`Shorter means subtract: ${a} − ${d}.`}},
+ c_tally(){const n=['Dogs','Cats','Fish'],v=n.map(()=>rnd(3,18));let g='';v.forEach((k,i)=>{g+=`<text x="6" y="${28+i*34}" font-size="14" font-weight="800">${n[i]}</text>`+tally(k,70,16+i*34)});
+  const i=rnd(0,2);let j;do{j=rnd(0,2)}while(j===i);const svg=`<svg class="viz gv" viewBox="0 0 300 108" width="330" role="img" aria-label="Tally chart">${g}</svg>`;
+  if(Math.random()<.5)return{prompt:`How many votes for <b>${n[i]}</b>? Each bundle is 5.`,visual:svg,answer:v[i],choices:opts(v[i],[v[i]+1,v[i]-1,v[i]+5,v[i]-5,Math.floor(v[i]/5)]),hint:'Count by 5s for each bundle, then add the single lines.'};
+  const a=v[i]>=v[j]?i:j,b=a===i?j:i,d=v[a]-v[b];if(!d)return CH.c_tally();return{prompt:`How many <b>more</b> votes did ${n[a]} get than ${n[b]}?`,visual:svg,answer:d,choices:opts(d,[d+1,d-1,d+2,v[a],v[b]]),hint:`${v[a]} − ${v[b]} = ${d}.`}},
+ c_frac(){const big=pick(['1/2','1/3','1/4']);const m={'1/2':2,'1/3':3,'1/4':4};const which=Math.random()<.5;const ch=['1/2','1/3','1/4'];const ans=which?'1/2':'1/4';
+  return{prompt:`Which fraction is the <b>${which?'biggest':'smallest'}</b> piece?`,answer:ans,choices:shuffle(ch),hint:'More equal parts means smaller pieces. Halves are the biggest, fourths are the smallest here.',text:true}},
+ c_two(){const who=pick(['Sam','Mia','Leo','Zoe','Aayam']),th=pick(['stickers','cards','marbles','goals']);const a=rnd(20,50),b=rnd(11,29),c=rnd(5,Math.min(19,a+b-1));const up=Math.random()<.5;
+  const q=up?`${who} had ${a} ${th}, got ${b} more, then gave away ${c}. How many now?`:`${who} had ${a} ${th}, gave away ${Math.min(c,a-1)}, then found ${b}. How many now?`;const ans=up?a+b-c:a-Math.min(c,a-1)+b;
+  return{prompt:q,answer:ans,choices:opts(ans,[ans+c,ans-b,a+b,ans+10,ans-10,ans+1,ans-1]),hint:'Two steps. Do the first one, then use that answer for the second.'}},
+ c_syl(){const w=[['robot',2],['music',2],['banana',3],['tulip',2],['elephant',3],['detective',3],['basketball',3],['pencil',2],['butterfly',3],['cat',1],['soccer',2],['stadium',3]];const [x,n]=pick(w);return{prompt:`How many syllables (beats) are in <b>${x}</b>?`,answer:n,choices:[1,2,3,4],say:[x],hint:'Clap it out. Each clap is one syllable.'}},
+ c_igh(){const a=pick(['flight','bright','night','light','sigh','fright','might']),o=shuffle(['fist','list','twin','brisk','gift','milk','swim']).slice(0,2);const ch=shuffle([a,...o]);return{prompt:'Which word has the long <b>i</b> sound spelled <b>igh</b>?',answer:a,choices:ch,say:ch,hint:'Look for the letters i-g-h in the word.',text:true}},
+ c_endy(){const w=[['try','tried'],['cry','cried'],['carry','carried'],['hurry','hurried'],['study','studied'],['copy','copied']];const [b,r]=pick(w);const ch=shuffle([r,b+'ed',b.slice(0,-1)+'ied'.slice(0,0)+'yed',b+'d']);const uniq=[...new Set(ch)];while(uniq.length<3)uniq.push(b+'ing');return{prompt:`Add <b>-ed</b> to <b>${b}</b>.`,answer:r,choices:shuffle(uniq.slice(0,4).includes(r)?uniq.slice(0,4):[r,...uniq.slice(0,3)]),hint:'Change y to i, then add -ed.',text:true}},
+ c_heart(){const b=[['I ___ like a snack.','would'],['You ___ wash your hands.','should'],['I ___ ride my bike if it were sunny.','could'],['I have ___ brother.','one'],['He ate it ___ time.','twice'],['I am ___ at home.','alone']];const [s,a]=pick(b);const pool=['would','should','could','one','once','only','alone','twice','two'];const ch=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:ch,hint:'Read the whole sentence and pick the word that fits.',text:true}},
+ c_conj(){const b=[['I like soccer ___ I do not like rain.','but'],['Do you want pizza ___ pasta?','or'],['Mom ___ Dad came to my game.','and'],['I wanted to play, ___ it was raining.','but'],['We can walk ___ ride our bikes.','or'],['I packed a ball ___ a water bottle.','and']];const [s,a]=pick(b);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:shuffle(['and','but','or']),hint:'And adds, but shows a difference, or gives a choice.',text:true,cols:3}}
+};
+Object.keys(CH).forEach(k=>{GEN[k]=CH[k];SKILLS[k]='Challenge'});
+Object.assign(GEN,{
+ add3(L){let a,b;if(L===1){do{a=rnd(101,899);b=rnd(1,9)}while(a%10+b>9)}else if(L===2){do{a=rnd(101,899);b=rnd(1,9)*10}while((Math.floor(a/10)%10)+b/10>9)}else{do{a=rnd(101,899);b=rnd(1,8)*100}while(a+b>999)}
+  const s=a+b;return{prompt:'Add in your head.',big:`${a} + ${b} = ?`,answer:s,choices:opts(s,[s+10,s-10,s+100,s-100,s+1,s-1]),hint:L===1?'Only the ones digit changes.':L===2?'Only the tens digit changes.':'Only the hundreds digit changes.'}},
+ sub3(L){let a,b;if(L===1){do{a=rnd(112,899);b=rnd(1,9)}while(a%10<b)}else if(L===2){do{a=rnd(210,899);b=rnd(1,9)*10}while((Math.floor(a/10)%10)*10<b)}else{do{a=rnd(210,899);b=rnd(1,8)*100}while(a<b+100)}
+  const d=a-b;return{prompt:'Subtract in your head.',big:`${a} − ${b} = ?`,answer:d,choices:opts(d,[d+10,d-10,d+100,d-100,d+1,d-1]),hint:L===1?'Only the ones digit changes.':L===2?'Only the tens digit changes.':'Only the hundreds digit changes.'}}
+});
+const TREE={
+ Math:[
+  {id:'s_add',name:'Addition',icon:'➕',blurb:'Bonds, sums and missing numbers.',types:['bond','add','add3','missing','tf'],ch:['c_add','c_addmiss','c_groups']},
+  {id:'s_sub',name:'Subtraction',icon:'➖',blurb:'Taking away and finding the difference.',types:['sub','sub3'],ch:['c_sub','c_submiss']},
+  {id:'s_pv',name:'Place value',icon:'🔢',blurb:'Tens, ones, hundreds and number names.',types:['expand','build','words','skip','blocks','regroup','tenmore'],ch:['c_pv4','c_dv']},
+  {id:'s_cmp',name:'Comparing numbers',icon:'⚖️',blurb:'Bigger, smaller and in order.',types:['cmp','order'],ch:['c_cmpx','c_pv4']},
+  {id:'s_money',name:'Money',icon:'🪙',blurb:'Counting coins.',types:['coins'],ch:['c_change','c_dollar'],n:6},
+  {id:'s_time',name:'Time',icon:'⏰',blurb:'Reading the clock.',types:['clock'],ch:['c_elapsed'],n:6},
+  {id:'s_meas',name:'Measurement',icon:'📏',blurb:'Inches and centimeters.',types:['ruler','cm'],ch:['c_len'],n:8},
+  {id:'s_data',name:'Data and graphs',icon:'📊',blurb:'Reading bar and picture graphs.',types:['graph','picto'],ch:['c_tally']},
+  {id:'s_frac',name:'Fractions',icon:'🍕',blurb:'Halves, thirds and fourths.',types:['share'],ch:['c_frac'],n:6},
+  {id:'s_story',name:'Word problems',icon:'📖',blurb:'Story problems.',types:['story'],ch:['c_two'],n:8}],
+ Reading:[
+  {id:'r_phon',name:'Phonics',icon:'🔤',blurb:'Silent e, word families and silly words.',types:['vce','rhyme','nonsense'],ch:['c_syl','c_igh']},
+  {id:'r_end',name:'Word endings',icon:'✏️',blurb:'Adding -ed and -ing.',types:['ending'],ch:['c_endy'],n:6},
+  {id:'r_heart',name:'Heart words',icon:'❤️',blurb:'Words we just have to know.',types:['sight'],ch:['c_heart'],n:6},
+  {id:'r_sent',name:'Sentences',icon:'💬',blurb:'Fill in the sentence.',types:['cloze'],ch:['c_conj'],n:8}]};
+const SUBJ_ICON={Math:'🧮',Reading:'📚'};
+const CAT={};for(const sj in TREE)for(const sk of TREE[sj]){sk.types.forEach(t=>CAT[t]=[sj,sk.name]);sk.ch.forEach(t=>CAT[t]=CAT[t]||[sj,sk.name])}
+const SKILL_BY_ID={};for(const sj in TREE)TREE[sj].forEach(s=>{s.subject=sj;SKILL_BY_ID[s.id]=s});
+function runSpec(id,ch){
+  if(id.startsWith('mix_')){const sj=id.slice(4),types=TREE[sj].flatMap(s=>s.types);return{key:id,name:'Mix it up: '+sj,types,n:10}}
+  const s=SKILL_BY_ID[id];return ch?{key:'ch_'+id,name:s.name+' Challenge',types:s.ch,n:8}:{key:id,name:s.name,types:s.types,n:s.n||10}}
+
+/* ---------- v5: Science ---------- */
+function mcq(bank,L,hintDefault){const pool=bank.filter(x=>L===1?x[0]<=2:(x[0]<=L&&x[0]>=L-1));const it=pick(pool.length?pool:bank);const [,q,a,w,h]=it;
+  const ch=shuffle([a,...shuffle(w).slice(0,3)]);const sm=(typeof SCENE_MAP!=='undefined')&&SCENE_MAP.find(m=>q.toLowerCase().includes(m[0].toLowerCase()));return{prompt:q,answer:a,choices:ch,hint:h||hintDefault,text:true,visual:sm?sceneSVG(sm[1]):'',cols:ch.some(c=>String(c).length>14)?1:2}}
+const SCI={
+ force:[
+  [1,'A <b>push</b> or a <b>pull</b> that makes something move is called a…','force',['gravity','sound','light'],'A push or pull is a force.'],
+  [1,'You kick a soccer ball. What kind of force is the kick?','a push',['a pull','a sound','a shadow'],'A kick pushes the ball away from you.'],
+  [1,'You open a drawer by grabbing the handle. That is a…','pull',['push','spin','bounce'],'A pull brings something toward you.'],
+  [1,'What do we call a change in position, like a ball rolling?','motion',['matter','light','sound'],'Motion means moving.'],
+  [2,'A heavy rock and a light ball get the same push. Which moves farther?','the light ball',['the heavy rock','they move the same','neither moves'],'Lighter things are easier to move.'],
+  [2,'A bigger push makes a ball go…','faster and farther',['slower','nowhere','backward'],'More force means more motion.'],
+  [2,'What force pulls a dropped ball down to the ground?','gravity',['wind','magnetism','a push from the air'],'Gravity pulls things toward the ground.'],
+  [2,'A ball rolls slower on grass than on a smooth floor. Why?','the grass rubs against it (friction)',['the grass is green','the ball gets lighter','gravity turns off'],'Rubbing between surfaces is friction. It slows things down.'],
+  [3,'Which makes a toy car go the farthest?','a hard push on a smooth floor',['a soft push on carpet','no push at all','a soft push on grass'],'A strong push and little friction means a long trip.'],
+  [3,'A magnet can pull some things without touching them. Which is pulled?','a metal paper clip',['a wooden stick','a plastic cup','a rubber band'],'Magnets pull things made of iron or steel.'],
+  [3,'A swing goes back and forth. What happens if you push it harder?','it swings higher',['it stops','it swings lower','it turns into a slide'],'More force makes more motion.'],
+  [3,'To stop a rolling ball, you need to…','push it the other way',['wait for it to get tired','make it warmer','make it louder'],'A force can change or stop motion.']],
+ sound:[
+  [1,'Sound is made when something…','vibrates',['gets cold','sits still','gets wet'],'Vibrate means move back and forth very fast.'],
+  [1,'You hear a drum when you hit it. The drum skin is…','vibrating',['frozen','glowing','melting'],'Hitting it makes it vibrate.'],
+  [1,'Which sound is the loudest?','a fire alarm',['a whisper','a falling feather','a sleeping cat'],'Loud sounds have big vibrations.'],
+  [1,'What part of your body do you hear with?','ears',['eyes','nose','elbows'],'Your ears catch sound.'],
+  [2,'A guitar string is short and tight. Its sound is…','higher',['lower','silent','the same as a long string'],'Short, tight strings make high sounds.'],
+  [2,'Pitch tells us how…','high or low a sound is',['loud a sound is','far a sound goes','warm a sound is'],'High pitch and low pitch.'],
+  [2,'Which is a low-pitched sound?','a big drum',['a tiny whistle','a bird chirp','a mouse squeak'],'Big things usually make low sounds.'],
+  [2,'You put your hand on your throat and hum. What do you feel?','vibrations',['heat','wind','a magnet'],'Your voice makes your throat vibrate.'],
+  [3,'Sound can travel through…','air, water and solids',['only air','only space','nothing'],'Sound needs something to travel through.'],
+  [3,'Why can’t sound travel in space?','there is no air to carry it',['space is too bright','space is too small','it is too hot'],'No air means nothing to vibrate.'],
+  [3,'To make a sound quieter, you could…','cover the source with a pillow',['hit it harder','move closer','make it vibrate more'],'Soft things soak up sound.'],
+  [3,'A ruler hangs off a desk and you flick it. Longer part sticking out makes a…','lower sound',['higher sound','louder sound only','no sound'],'Longer vibrates slower, so lower.']],
+ matter:[
+  [1,'Water in a cup is a…','liquid',['solid','gas','light'],'Liquids flow and take the shape of the cup.'],
+  [1,'A rock is a…','solid',['liquid','gas','sound'],'Solids keep their shape.'],
+  [1,'The air that fills a balloon is a…','gas',['solid','liquid','metal'],'Gases spread out to fill the space.'],
+  [1,'Which object is hard?','a rock',['a pillow','a sponge','a cotton ball'],'Hard things do not squish.'],
+  [2,'What happens to an ice cube in the sun?','it melts into water',['it grows','it turns into rock','nothing'],'Heat melts ice.'],
+  [2,'Which word describes a sponge?','soft and bendable',['hard and rough','shiny and cold','heavy and solid'],'Properties tell how something looks and feels.'],
+  [2,'Which material would keep you dry in the rain?','a plastic raincoat',['a paper towel','a sponge','a cloth napkin'],'Waterproof materials stop water.'],
+  [2,'Matter is anything that…','takes up space and has weight',['is alive','is shiny','is hot'],'Everything you can touch is matter.'],
+  [3,'Water turns into a gas when it…','boils',['freezes','is stirred','is poured'],'Heat turns liquid into gas (steam).'],
+  [3,'Water turns into ice when it…','freezes',['boils','is stirred','is poured'],'Cold turns liquid into solid.'],
+  [3,'Which one is NOT pulled by a magnet?','a wooden spoon',['an iron nail','a steel fork','a paper clip'],'Magnets pull iron and steel, not wood.'],
+  [3,'You mix sand and water. Sand sinks. What does this tell you?','sand is heavier than the same amount of water',['sand is a gas','water is a solid','sand is alive'],'Things that sink are heavier for their size.']],
+ life:[
+  [1,'What do all living things need to live?','food, water and air',['toys and games','paint and glue','music and light'],'Plants and animals both need these.'],
+  [1,'Which of these is alive?','a tree',['a rock','a spoon','a cloud'],'Living things grow and need food.'],
+  [1,'A baby frog is called a…','tadpole',['caterpillar','chick','puppy'],'Frogs start as tadpoles.'],
+  [1,'What do plants need from the sun?','light',['sound','candy','wind'],'Plants use sunlight to make food.'],
+  [2,'A caterpillar turns into a…','butterfly',['bee','beetle','bird'],'Caterpillar to chrysalis to butterfly.'],
+  [2,'Which animal has a skeleton inside its body?','a dog',['a jellyfish','a worm','a slug'],'Dogs, birds, fish and people have bones.'],
+  [2,'What does the brain do?','controls the body and helps us think',['pumps blood','breathes air','digests food'],'The brain is the body’s control center.'],
+  [2,'Which comes first in a plant’s life cycle?','seed',['flower','fruit','big tree'],'A seed grows into a plant.'],
+  [3,'In a food chain, what do plants make food from?','sunlight, water and air',['other plants','meat','soil only'],'Plants are the start of most food chains.'],
+  [3,'A rabbit eats grass. A fox eats the rabbit. What does the grass need from the sun?','light to make food',['meat to grow','a nest','a skeleton'],'Energy starts with the sun.'],
+  [3,'Why do birds have feathers?','to fly and stay warm',['to swim','to dig holes','to make sounds underwater'],'Body parts help animals live.'],
+  [3,'A <b>habitat</b> is…','where an animal lives',['what an animal eats','how an animal sounds','a baby animal'],'A habitat has food, water and shelter.']],
+ earth:[
+  [1,'What lights up and warms the Earth in the day?','the Sun',['the Moon','the stars','clouds'],'The Sun gives light and heat.'],
+  [1,'Which season is usually the coldest?','winter',['summer','spring','none'],'Winter is cold in most places.'],
+  [1,'Which is a type of weather?','rain',['rock','soil','sand'],'Weather is what the air outside is like.'],
+  [1,'What shape is the Earth?','round, like a ball',['flat like a plate','square','a triangle'],'The Earth is a sphere.'],
+  [2,'What tool tells you how hot or cold it is?','a thermometer',['a ruler','a clock','a scale'],'Thermometers measure temperature.'],
+  [2,'The Moon looks different over the month. Why?','we see different parts lit by the Sun',['it changes size','clouds cover it','it turns off'],'The Moon’s phases come from the Sun lighting different parts.'],
+  [2,'Which is NOT a kind of soil?','plastic',['sand','clay','loam'],'Sand, clay and loam are soils.'],
+  [2,'What is the water cycle step where water vapor turns into clouds?','condensation',['erosion','gravity','melting'],'Vapor cools and condenses.'],
+  [3,'Why do we have day and night?','the Earth spins',['the Sun goes out','the Moon blocks the Sun','the Earth gets bigger'],'The Earth rotates once a day.'],
+  [3,'Wind and water slowly wearing down rock is called…','erosion',['condensation','gravity','melting'],'Erosion moves rock and soil.'],
+  [3,'Which season comes after winter?','spring',['fall','summer','winter again'],'Winter, spring, summer, fall.'],
+  [3,'Which tool measures how much rain fell?','a rain gauge',['a thermometer','a clock','a ruler for wind'],'A rain gauge catches rain.']]
+};
+const SCIC={
+ force:[[4,'A skateboard is on a hill with no one pushing it. What force makes it roll down?','gravity',['a push from the air','magnetism','sound'],'Gravity pulls things downhill.'],
+  [4,'Rubbing your hands together makes them warm. What force is at work?','friction',['gravity','magnetism','sound'],'Friction makes heat.'],
+  [4,'Two kids push a box from opposite sides with the same strength. The box…','does not move',['moves fast','moves up','speeds up'],'Equal forces in opposite directions cancel out.'],
+  [4,'You want a ball to roll a long way. Which surface is best?','smooth tile',['thick carpet','sand','tall grass'],'Less friction means a longer roll.']],
+ sound:[[4,'Which makes the highest pitch?','a short, tight string',['a long, loose string','a big bass drum','a thick rope'],'Short and tight is high.'],
+  [4,'You hear thunder after you see lightning because…','light travels faster than sound',['lightning is quiet','thunder is light','sound is faster'],'Light is much faster than sound.'],
+  [4,'A cup-and-string phone works because the string…','carries vibrations',['carries light','carries wind','makes magnets'],'Vibrations travel along the string.'],
+  [4,'Which material blocks sound best?','a thick foam wall',['a thin sheet of paper','an open window','a clear glass'],'Thick soft materials absorb sound.']],
+ matter:[[4,'Which change can be undone by cooling it back down?','melting chocolate',['burning paper','baking a cake','cracking an egg'],'Melting is reversible. Burning and baking are not.'],
+  [4,'Which of these is a mixture?','a salad',['pure water','a single rock','a gold bar'],'Mixtures have different parts together.'],
+  [4,'A puddle slowly disappears on a hot day. The water became…','a gas (water vapor)',['a solid','a rock','a new kind of metal'],'Evaporation: liquid to gas.'],
+  [4,'Which is the best material for a bridge?','steel, because it is strong',['paper, because it is light','cotton, because it is soft','sponge, because it is squishy'],'Pick materials by their properties.']],
+ life:[[4,'Why do many animals have camouflage?','to hide from predators',['to look pretty','to make noise','to swim faster'],'Body parts and colors help animals survive.'],
+  [4,'A seed needs water, air and the right temperature to…','germinate (start growing)',['change color','become a rock','fly'],'Germination starts a plant’s life.'],
+  [4,'In a food chain: grass → grasshopper → frog → snake. Who is the producer?','the grass',['the grasshopper','the frog','the snake'],'Producers make their own food.'],
+  [4,'Which is an example of a life cycle with 4 stages?','egg, larva, pupa, adult',['seed, leaf','baby, grown-up','egg, chick'],'Butterflies have complete metamorphosis.']],
+ earth:[[4,'The Sun appears to move across the sky because…','the Earth rotates',['the Sun orbits us each day','clouds push it','it is a spaceship'],'The spinning Earth makes the Sun appear to move.'],
+  [4,'The Earth takes about how long to orbit the Sun?','one year',['one day','one month','one week'],'One orbit is one year.'],
+  [4,'Which rock would break down fastest in a river?','soft sandstone',['hard granite','a steel bar','solid marble'],'Soft rocks erode faster.'],
+  [4,'Clouds form when water vapor…','cools and condenses',['gets hot','falls as snow','freezes the sun'],'Cooling vapor turns to tiny droplets.']]
+};
+const SCI_SK=[['force','s_force','Force and motion','🏃','Pushes, pulls and motion.'],['sound','s_sound','Sound','🔊','Vibrations, pitch and volume.'],['matter','s_matter','Matter','🧊','Solids, liquids and gases.'],['life','s_life','Living things','🌱','Plants, animals and life cycles.'],['earth','s_earth','Earth and sky','🌦️','Weather, Sun, Moon and soil.']];
+SCI_SK.forEach(([k,id,name])=>{GEN['sci_'+k]=L=>mcq(SCI[k],L,'Think about what you learned in class.');SKILLS['sci_'+k]=name;GEN['c_sci_'+k]=()=>mcq(SCIC[k].concat(SCI[k].filter(x=>x[0]===3)),4,'Think it through.');SKILLS['c_sci_'+k]='Challenge'});
+TREE.Science=SCI_SK.map(([k,id,name,icon,blurb])=>({id,name,icon,blurb,types:['sci_'+k],ch:['c_sci_'+k],n:8}));
+SUBJECTS.push('Science');SUBJ_ICON.Science='🔬';
+for(const sk of TREE.Science){sk.subject='Science';SKILL_BY_ID[sk.id]=sk;CAT['sci_'+sk.id.slice(2)]=['Science',sk.name];CAT['c_sci_'+sk.id.slice(2)]=['Science',sk.name]}
+
+/* ---------- v6: animated scenes ---------- */
+const INK='#0b1a2b';
+const an=(a,v,d,x='')=>`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite" ${x}/>`;
+const at=(t,v,d,x='')=>`<animateTransform attributeName="transform" type="${t}" values="${v}" dur="${d}s" repeatCount="indefinite" ${x}/>`;
+const KT=(k)=>`keyTimes="${k}"`;
+function kid(x,o={}){const f=o.flip,a=o.arms||'down',leg=o.kick;
+  const arms=a==='push'?`<line x1="${x+6}" y1="68" x2="${x+26}" y2="74" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`:a==='pull'?`<line x1="${x+6}" y1="68" x2="${x+24}" y2="80" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`:`<line x1="${x-8}" y1="68" x2="${x-11}" y2="84" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><line x1="${x+8}" y1="68" x2="${x+11}" y2="84" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  const legs=leg?`<line x1="${x-4}" y1="95" x2="${x-4}" y2="108" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><g>${at('rotate',`0 ${x+4} 95;-45 ${x+4} 95;55 ${x+4} 95;0 ${x+4} 95;0 ${x+4} 95`,3,KT('0;.12;.3;.45;1'))}<line x1="${x+4}" y1="95" x2="${x+4}" y2="108" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x+6}" cy="109" rx="6" ry="3" fill="#fff" stroke="${INK}" stroke-width="2"/></g>`:`<line x1="${x-4}" y1="95" x2="${x-4}" y2="108" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><line x1="${x+4}" y1="95" x2="${x+4}" y2="108" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  const g=`<circle cx="${x}" cy="52" r="11" fill="#f2c79b" stroke="${INK}" stroke-width="2.5"/><path d="M${x-11} 49 a11 11 0 0 1 22 0 z" fill="#3b2a1a"/><circle cx="${x+4}" cy="53" r="1.6" fill="${INK}"/>${legs}<rect x="${x-9}" y="63" width="18" height="26" rx="4" fill="#ff6b35" stroke="${INK}" stroke-width="2.5"/><rect x="${x-9}" y="87" width="18" height="9" fill="#183a63" stroke="${INK}" stroke-width="2"/>${arms}`;
+  return f?`<g transform="translate(${2*x} 0) scale(-1 1)">${g}</g>`:`<g>${g}</g>`}
+const ball=(cx,cy,r=8)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.5"/><polygon points="${cx},${cy-r*.5} ${cx+r*.45},${cy-r*.1} ${cx+r*.28},${cy+r*.4} ${cx-r*.28},${cy+r*.4} ${cx-r*.45},${cy-r*.1}" fill="${INK}"/>`;
+const arrow=(x1,y,x2,c='#d7263d',w=4)=>`<line x1="${x1}" y1="${y}" x2="${x2-7}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y} ${x2-10},${y-6} ${x2-10},${y+6}" fill="${c}"/>`;
+const SKY=`<rect width="300" height="130" rx="14" fill="#cfeaff"/><rect y="108" width="300" height="22" fill="#4caf50"/><rect y="108" width="300" height="3" fill="#2f7d33"/>`;
+const SC={};
+SC.kick=()=>({l:'A boy kicks a soccer ball',s:`${kid(60,{kick:1})}<g>${an('opacity','0;0;1;1;0',3,KT('0;.28;.3;.5;.55'))}${arrow(84,100,118)}</g><g>${at('translate','0 0;0 0;150 0;150 0',3,KT('0;.3;.9;1'))}${ball(112,100)}</g>`});
+SC.push=()=>({l:'A boy pushes a box',s:`<g>${at('translate','0 0;85 0;85 0',3.5,KT('0;.8;1'))}${kid(60,{arms:'push'})}<rect x="86" y="82" width="28" height="26" fill="#c98f5a" stroke="${INK}" stroke-width="2.5"/></g>${arrow(130,95,160)}`});
+SC.pull=()=>({l:'A boy pulls a wagon with a rope',s:`<g>${at('translate','0 0;-50 0;-50 0',3.5,KT('0;.8;1'))}${kid(230,{flip:1,arms:'push'})}<line x1="204" y1="74" x2="150" y2="95" stroke="#8a5a3c" stroke-width="3"/><g><rect x="120" y="82" width="30" height="26" fill="#c98f5a" stroke="${INK}" stroke-width="2.5"/><circle cx="128" cy="109" r="5" fill="#333"/><circle cx="143" cy="109" r="5" fill="#333"/></g></g>${arrow(116,70,146,'#d7263d')}`});
+const lane=(y,obj,dist,arrowLen,label)=>`<g>${at('translate',`0 0;${dist} 0;${dist} 0`,3.5,KT('0;.7;1'))}${obj}</g>${arrow(20,y,20+arrowLen)}`;
+SC.lanesHeavy=()=>({l:'The same push on a rock and a ball',s:`<rect x="10" y="40" width="280" height="2" fill="#9aa"/><rect x="10" y="90" width="280" height="2" fill="#9aa"/>`+lane(30,`<polygon points="60,40 75,40 80,28 66,22 56,30" fill="#8a8f98" stroke="${INK}" stroke-width="2.5"/>`,25,30)+lane(80,ball(66,82,9),190,30)});
+SC.lanesBig=()=>({l:'A small push and a big push on a ball',s:`<rect x="10" y="40" width="280" height="2" fill="#9aa"/><rect x="10" y="90" width="280" height="2" fill="#9aa"/>`+lane(30,ball(66,32,9),50,18)+lane(80,ball(66,82,9),190,56)});
+SC.gravity=()=>({l:'A ball falls to the ground',s:`<g>${at('translate','0 0;0 0;0 78;0 70;0 78;0 78',3,KT('0;.1;.6;.72;.82;1'))}${ball(150,24,10)}</g><g transform="rotate(90 190 40)">${arrow(160,40,200)}</g>`});
+SC.friction=()=>({l:'A ball rolls on a smooth floor and on grass',s:`<rect x="10" y="40" width="280" height="14" fill="#e8e8ee"/><rect x="10" y="88" width="280" height="14" fill="#5cb85c"/><path d="M10 88 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" fill="none" stroke="#2f7d33" stroke-width="2"/><g>${at('translate','0 0;200 0;200 0',3.5,KT('0;.8;1'))}${ball(30,36,9)}</g><g>${at('translate','0 0;60 0;60 0',3.5,KT('0;.8;1'))}${ball(30,84,9)}</g>`});
+SC.hill=()=>({l:'A ball rolls down a hill',s:`<polygon points="10,40 290,108 10,108" fill="#6bbf5a" stroke="#2f7d33" stroke-width="3"/><g>${at('translate','0 0;210 51;210 51',3.5,KT('0;.85;1'))}${ball(40,32,10)}</g>`});
+SC.magnet=()=>({l:'A magnet pulls a paper clip but not a wooden stick',s:`<path d="M24 40 v26 a12 12 0 0 0 24 0 v-26 h-8 v26 a4 4 0 0 1 -8 0 v-26 z" transform="rotate(-90 36 53)" fill="#d7263d" stroke="${INK}" stroke-width="2.5"/><rect x="24" y="40" width="10" height="26" fill="#ccc" stroke="${INK}" stroke-width="2" transform="rotate(-90 36 53) translate(-1 6)" opacity="0"/><g>${at('translate','0 0;-90 0;-90 0;0 0',4,KT('0;.5;.85;1'))}<rect x="150" y="36" width="24" height="10" rx="5" fill="none" stroke="#6a6f78" stroke-width="3"/><rect x="154" y="39" width="16" height="4" rx="2" fill="none" stroke="#6a6f78" stroke-width="2"/></g><rect x="130" y="82" width="64" height="8" rx="3" fill="#c98f5a" stroke="${INK}" stroke-width="2.5"/>`});
+SC.swing=()=>({l:'A swing moves back and forth',s:`<rect x="100" y="8" width="100" height="8" fill="#8a5a3c" stroke="${INK}" stroke-width="2"/><g>${at('rotate','-32 150 14;32 150 14;-32 150 14',2.4)}<line x1="150" y1="14" x2="150" y2="92" stroke="${INK}" stroke-width="3"/><rect x="136" y="90" width="28" height="7" rx="3" fill="#ff6b35" stroke="${INK}" stroke-width="2.5"/><circle cx="150" cy="78" r="8" fill="#f2c79b" stroke="${INK}" stroke-width="2.5"/></g>`});
+SC.balance=()=>({l:'Two kids push a box with equal strength',s:`${kid(60,{arms:'push'})}${kid(240,{flip:1,arms:'push'})}<g>${at('translate','0 0;2 0;-2 0;0 0',.5)}<rect x="136" y="82" width="28" height="26" fill="#c98f5a" stroke="${INK}" stroke-width="2.5"/></g>${arrow(92,76,126)}<g transform="translate(300 0) scale(-1 1)">${arrow(92,76,126)}</g>`});
+const waves=(cx,cy,c='#2d9cdb')=>[0,1,2].map(i=>`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="${c}" stroke-width="3">${an('r','10;46',1.5,`begin="${i*.5}s"`)}${an('opacity','.9;0',1.5,`begin="${i*.5}s"`)}</circle>`).join('');
+SC.drum=()=>({l:'A drum skin vibrates and makes sound',s:`${waves(150,70)}<rect x="120" y="70" width="60" height="38" fill="#d7263d" stroke="${INK}" stroke-width="2.5"/><ellipse cx="150" cy="70" rx="30" ry="8" fill="#f5e6c8" stroke="${INK}" stroke-width="2.5">${an('ry','8;4;8;5;8',.2)}</ellipse><g>${at('rotate','-20 214 30;10 214 30;-20 214 30',.5)}<line x1="214" y1="30" x2="170" y2="62" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/></g>`});
+SC.string=()=>({l:'A short tight string and a long loose string vibrate',s:`<rect width="300" height="130" rx="14" fill="#cfeaff"/><line x1="40" y1="34" x2="140" y2="34" stroke="#9aa" stroke-width="2" opacity="0"/><path d="M60 40 Q100 40 140 40" stroke="${INK}" stroke-width="3" fill="none">${an('d','M60 40 Q100 34 140 40;M60 40 Q100 46 140 40;M60 40 Q100 34 140 40',.09)}</path><text x="150" y="44" font-size="12" font-weight="800">short, tight</text><path d="M20 88 Q150 88 280 88" stroke="${INK}" stroke-width="5" fill="none">${an('d','M20 88 Q150 66 280 88;M20 88 Q150 110 280 88;M20 88 Q150 66 280 88',.5)}</path><text x="20" y="124" font-size="12" font-weight="800">long, loose</text>`});
+SC.hum=()=>({l:'A kid hums with a hand on the throat',s:`${kid(100)}<line x1="111" y1="68" x2="102" y2="62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${[0,1,2].map(i=>`<path d="M${130+i*14} ${45} q8 8 0 16" stroke="#2d9cdb" stroke-width="3" fill="none">${an('opacity','0;1;0',1.2,`begin="${i*.3}s"`)}</path>`).join('')}`});
+SC.thunder=()=>({l:'Lightning flashes, then thunder is heard later',s:`<rect width="300" height="108" rx="14" fill="#3a4a63"/><polygon points="150,8 130,52 148,52 136,92 172,40 152,40 164,8" fill="#ffd23f" stroke="#fff3a0" stroke-width="2">${an('opacity','0;1;0;0',4,KT('0;.08;.25;1'))}</polygon>${[0,1,2].map(i=>`<circle cx="150" cy="80" r="10" fill="none" stroke="#fff" stroke-width="3">${an('r','10;60',2.2,`begin="${1.2+i*.5}s"`)}${an('opacity','.9;0',2.2,`begin="${1.2+i*.5}s"`)}</circle>`).join('')}`});
+SC.cupphone=()=>({l:'Two cups joined by a string, sound travels along it',s:`<path d="M52 70 H248" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/><path d="M30 52 h26 l-6 36 h-14 z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M270 52 h-26 l6 36 h14 z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle r="5" cy="70" fill="#2d9cdb">${an('cx','60;240',1.6)}${an('opacity','1;1;0',1.6)}</circle><circle r="5" cy="70" fill="#2d9cdb">${an('cx','60;240',1.6,'begin=".5s"')}${an('opacity','1;1;0',1.6,'begin=".5s"')}</circle>`});
+SC.melt=()=>({l:'An ice cube melts into a puddle in the sun',s:`<circle cx="260" cy="26" r="14" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/><ellipse cx="150" cy="106" rx="14" ry="4" fill="#5ab0ff" opacity=".8">${an('rx','14;50;50',4,KT('0;.8;1'))}</ellipse><rect x="135" y="72" width="30" height="34" rx="5" fill="#bfeaff" stroke="#6bb8e0" stroke-width="2.5">${an('height','34;4;4',4,KT('0;.8;1'))}${an('y','72;102;102',4,KT('0;.8;1'))}${an('width','30;40;40',4,KT('0;.8;1'))}${an('x','135;130;130',4,KT('0;.8;1'))}</rect>`});
+SC.freeze=()=>({l:'Water in a cup freezes into ice',s:`<path d="M110 40 h80 l-10 66 h-60 z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M114 60 h72 l-8 44 h-56 z" fill="#5ab0ff">${an('fill','#5ab0ff;#5ab0ff;#e6f7ff;#e6f7ff',4,KT('0;.3;.7;1'))}</path><text x="226" y="44" font-size="26">❄${''}</text>`.replace('❄','&#10052;')});
+SC.boil=()=>({l:'Water boils and turns into steam',s:`<path d="M100 56 h100 l-6 46 h-88 z" fill="#9aa4b2" stroke="${INK}" stroke-width="2.5"/><path d="M104 68 h92 l-4 32 h-84 z" fill="#5ab0ff"/><path d="M130 112 q6 -16 12 0 q6 -12 10 0 q4 -14 12 0 z" fill="#ff6b35">${an('opacity','1;.6;1',.4)}</path>${[0,1,2].map(i=>`<circle cx="${130+i*20}" cy="50" r="6" fill="#fff" stroke="#bbb">${an('cy','50;10',1.8,`begin="${i*.6}s"`)}${an('opacity','.9;0',1.8,`begin="${i*.6}s"`)}</circle>`).join('')}`});
+SC.states=()=>({l:'A rock, water in a cup, and a balloon of air',s:`<polygon points="26,104 40,104 52,92 44,76 28,72 18,88" fill="#8a8f98" stroke="${INK}" stroke-width="2.5"/><path d="M100 70 h50 l-6 36 h-38 z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M104 82 q10 -5 20 0 t20 0 l-3 22 h-34 z" fill="#5ab0ff">${an('d','M104 82 q10 -5 20 0 t20 0 l-3 22 h-34 z;M104 82 q10 5 20 0 t20 0 l-3 22 h-34 z;M104 82 q10 -5 20 0 t20 0 l-3 22 h-34 z',2)}</path><g>${at('translate','0 0;0 -8;0 0',2)}<ellipse cx="240" cy="54" rx="24" ry="28" fill="#ff6b35" stroke="${INK}" stroke-width="2.5"/><path d="M240 82 l-4 8 h8 z" fill="#ff6b35" stroke="${INK}" stroke-width="2"/><path d="M240 90 q-6 10 0 18" stroke="${INK}" stroke-width="2" fill="none"/></g>`});
+SC.evap=()=>({l:'A puddle dries up in the sun',s:`<circle cx="260" cy="26" r="14" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/><ellipse cx="140" cy="106" rx="60" ry="5" fill="#5ab0ff" opacity=".85">${an('rx','60;8;8',5,KT('0;.85;1'))}</ellipse>${[0,1,2,3].map(i=>`<circle cx="${110+i*16}" cy="100" r="3" fill="#7cc4ff">${an('cy','100;40',2,`begin="${i*.5}s"`)}${an('opacity','.9;0',2,`begin="${i*.5}s"`)}</circle>`).join('')}`});
+SC.sink=()=>({l:'Sand sinks to the bottom of a glass of water',s:`<path d="M110 20 h80 l-8 86 h-64 z" fill="#d6efff" stroke="${INK}" stroke-width="2.5"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${130+i*7}" cy="26" r="3" fill="#c9a24b">${an('cy',`26;${100-(i%3)*4}`,2.4,`begin="${i*.15}s" fill="freeze"`).replace('repeatCount="indefinite"','repeatCount="1"')}</circle>`).join('')}`});
+SC.plant=()=>({l:'A seed grows into a plant',s:`<circle cx="260" cy="24" r="14" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/><rect y="100" width="300" height="30" fill="#8a5a3c"/><ellipse cx="150" cy="104" rx="6" ry="4" fill="#5a3a22"/><line x1="150" y1="104" x2="150" y2="104" stroke="#2f9e44" stroke-width="5" stroke-linecap="round">${an('y2','104;104;50;50',5,KT('0;.2;.7;1'))}</line><g>${an('opacity','0;0;1;1',5,KT('0;.6;.75;1'))}<ellipse cx="136" cy="62" rx="14" ry="7" fill="#43b05c" stroke="#2f7d33" stroke-width="2" transform="rotate(-25 136 62)"/><ellipse cx="164" cy="62" rx="14" ry="7" fill="#43b05c" stroke="#2f7d33" stroke-width="2" transform="rotate(25 164 62)"/></g><g>${an('opacity','0;0;0;1;1',5,KT('0;.5;.8;.9;1'))}<circle cx="150" cy="46" r="7" fill="#ff6b9d" stroke="${INK}" stroke-width="2"/></g>`});
+SC.butterfly=()=>({l:'A caterpillar becomes a butterfly',s:`<g>${an('opacity','1;1;0;0;0',6,KT('0;.3;.35;.9;1'))}${[0,1,2,3,4].map(i=>`<circle cx="${100+i*14}" cy="96" r="8" fill="#6bbf5a" stroke="${INK}" stroke-width="2">${an('cy',`96;${i%2?90:100};96`,.6)}</circle>`).join('')}<circle cx="172" cy="94" r="9" fill="#6bbf5a" stroke="${INK}" stroke-width="2"/></g><g>${an('opacity','0;0;1;1;0;0',6,KT('0;.33;.38;.6;.65;1'))}<line x1="150" y1="20" x2="150" y2="40" stroke="#8a5a3c" stroke-width="3"/><ellipse cx="150" cy="62" rx="12" ry="24" fill="#b08968" stroke="${INK}" stroke-width="2.5"/></g><g>${an('opacity','0;0;0;1;1',6,KT('0;.6;.66;.7;1'))}<g>${at('scale','1 1;.4 1;1 1',.6)}<ellipse cx="128" cy="60" rx="24" ry="18" fill="#ff9f43" stroke="${INK}" stroke-width="2.5" transform="translate(22 0)"/><ellipse cx="172" cy="60" rx="24" ry="18" fill="#ff9f43" stroke="${INK}" stroke-width="2.5" transform="translate(-22 0)"/></g><rect x="147" y="44" width="6" height="34" rx="3" fill="${INK}"/></g>`});
+SC.foodchain=()=>({l:'Grass is eaten by a rabbit, which is eaten by a fox',s:`<path d="M30 100 l4 -24 l4 24 m6 0 l4 -30 l4 30 m6 0 l4 -22 l4 22" stroke="#2f9e44" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="150" cy="92" rx="22" ry="14" fill="#d9d9d9" stroke="${INK}" stroke-width="2.5"/><circle cx="168" cy="82" r="9" fill="#d9d9d9" stroke="${INK}" stroke-width="2.5"/><ellipse cx="166" cy="66" rx="3" ry="9" fill="#d9d9d9" stroke="${INK}" stroke-width="2.5"/><ellipse cx="256" cy="90" rx="26" ry="15" fill="#e8742c" stroke="${INK}" stroke-width="2.5"/><polygon points="274,72 290,64 284,84" fill="#e8742c" stroke="${INK}" stroke-width="2.5"/><g>${an('opacity','1;.2;1',1.6)}${arrow(70,64,104,'#7a4fd8')}</g><g>${an('opacity','.2;1;.2',1.6)}${arrow(184,64,222,'#7a4fd8')}</g>`});
+SC.day=()=>({l:'The Earth spins, giving day and night',s:`<rect width="300" height="130" rx="14" fill="#14284a"/><circle cx="40" cy="65" r="22" fill="#ffd23f"/><circle cx="170" cy="65" r="42" fill="#3f8fe0"/><path d="M170 23 a42 42 0 0 1 0 84 z" fill="#0b1a2b" opacity=".6"/><path d="M150 50 q10 -8 20 2 l-4 14 q-12 4 -18 -6 z" fill="#4caf50"/><g>${at('rotate','0 170 65;360 170 65',6)}<circle cx="170" cy="29" r="5" fill="#ff6b35" stroke="#fff" stroke-width="2"/></g>`});
+SC.moon=()=>({l:'The Moon changes shape through the month',s:`<rect width="300" height="130" rx="14" fill="#14284a"/><defs><clipPath id="mc"><circle cx="150" cy="65" r="38"/></clipPath></defs><circle cx="150" cy="65" r="38" fill="#fff3b0"/><g clip-path="url(#mc)"><circle cy="65" r="38" fill="#14284a">${an('cx','60;150;240',6)}</circle></g>`});
+SC.cycle=()=>({l:'The water cycle: water rises, makes clouds, and falls as rain',s:`<rect width="300" height="130" rx="14" fill="#cfeaff"/><rect y="102" width="300" height="28" fill="#3f8fe0"/><circle cx="262" cy="24" r="13" fill="#ffd23f"/><g fill="#fff" stroke="#9aa"><ellipse cx="130" cy="34" rx="34" ry="14"/><ellipse cx="112" cy="40" rx="20" ry="10"/><ellipse cx="152" cy="40" rx="22" ry="10"/></g>${[0,1,2].map(i=>`<circle cx="${40+i*18}" cy="100" r="3" fill="#7cc4ff">${an('cy','100;56',2.4,`begin="${i*.7}s"`)}${an('opacity','.9;0',2.4,`begin="${i*.7}s"`)}</circle>`).join('')}${[0,1,2,3].map(i=>`<line x1="${112+i*14}" y1="54" x2="${108+i*14}" y2="66" stroke="#2d6fd0" stroke-width="3" stroke-linecap="round">${an('opacity','0;1;0',1.2,`begin="${i*.3}s"`)}${at('translate','0 0;0 34',1.2,`begin="${i*.3}s"`)}</line>`).join('')}`});
+SC.rain=()=>({l:'A rain cloud with falling rain',s:`<rect width="300" height="130" rx="14" fill="#9fb4c9"/><g fill="#eef2f6" stroke="#7b8794" stroke-width="2"><ellipse cx="150" cy="34" rx="50" ry="18"/><ellipse cx="124" cy="42" rx="28" ry="13"/><ellipse cx="178" cy="42" rx="30" ry="13"/></g>${[0,1,2,3,4,5].map(i=>`<line x1="${110+i*16}" y1="56" x2="${106+i*16}" y2="68" stroke="#2d6fd0" stroke-width="3" stroke-linecap="round">${at('translate','0 0;-6 50',.9,`begin="${i*.15}s"`)}${an('opacity','1;0',.9,`begin="${i*.15}s"`)}</line>`).join('')}`});
+SC.thermo=()=>({l:'A thermometer shows the temperature going up',s:`<rect width="300" height="130" rx="14" fill="#cfeaff"/><rect x="136" y="12" width="28" height="86" rx="14" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="150" cy="104" r="16" fill="#d7263d" stroke="${INK}" stroke-width="3"/><rect x="144" y="30" width="12" height="74" fill="#d7263d"><animate attributeName="y" values="80;30;80" dur="4s" repeatCount="indefinite"/><animate attributeName="height" values="24;74;24" dur="4s" repeatCount="indefinite"/></rect>${[20,40,60,80].map(y=>`<line x1="166" y1="${y}" x2="178" y2="${y}" stroke="${INK}" stroke-width="2"/>`).join('')}`});
+const sceneSVG=id=>{const f=SC[id];if(!f)return '';const o=f();return `<svg class="viz scene" viewBox="0 0 300 130" width="330" role="img" aria-label="${o.l}" onclick="this.outerHTML=this.outerHTML" style="cursor:pointer">${/<rect width="300"/.test(o.s)?'':SKY}${o.s}</svg>`};
+const SCENE_MAP=[['A <b>push</b> or a <b>pull</b>','kick'],['You kick a soccer ball','kick'],['open a drawer','pull'],['change in position','kick'],['heavy rock and a light ball','lanesHeavy'],['A bigger push','lanesBig'],['dropped ball','gravity'],['rolls slower on grass','friction'],['toy car go the farthest','friction'],['magnet can pull','magnet'],['swing goes back','swing'],['skateboard is on a hill','hill'],['Two kids push a box','balance'],['roll a long way','friction'],
+ ['Sound is made','drum'],['drum when you hit','drum'],['guitar string','string'],['Pitch tells','string'],['hand on your throat','hum'],['ruler hangs','string'],['highest pitch','string'],['thunder after','thunder'],['cup-and-string','cupphone'],
+ ['Water in a cup','states'],['A rock is a','states'],['air that fills a balloon','states'],['ice cube in the sun','melt'],['Water turns into a gas','boil'],['Water turns into ice','freeze'],['puddle slowly','evap'],['melting chocolate','melt'],['Sand sinks','sink'],
+ ['A caterpillar turns','butterfly'],['Which comes first in a plant','plant'],['What do plants need from the sun','plant'],['seed needs water','plant'],['4 stages','butterfly'],['in a food chain, what do plants','foodchain'],['rabbit eats grass','foodchain'],['grass → grasshopper','foodchain'],
+ ['lights up and warms','day'],['Why do we have day and night','day'],['Moon looks different','moon'],['tool tells you how hot','thermo'],['water vapor turns into clouds','cycle'],['Clouds form','cycle'],['type of weather','rain'],['how much rain fell','rain'],['Sun appears to move','day']];
+
+/* ---------- v6: picture word problems ---------- */
+function dotsSVG(a,b,mode){const W=330,r=8,per=10,mk=(n,x0,y0,c,cross)=>{let g='';for(let i=0;i<n;i++){const x=x0+(i%per)*19,y=y0+Math.floor(i/per)*19;g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>`+(cross?`<line x1="${x-6}" y1="${y-6}" x2="${x+6}" y2="${y+6}" stroke="#d7263d" stroke-width="3"/><line x1="${x+6}" y1="${y-6}" x2="${x-6}" y2="${y+6}" stroke="#d7263d" stroke-width="3"/>`:'')}return g};
+  if(mode==='join'){const rows=Math.ceil(a/per)+Math.ceil(b/per);return `<svg class="viz" viewBox="0 0 ${W} ${rows*19+22}" width="${W}" role="img" aria-label="${a} and ${b} circles">${mk(a,16,14,'#ff9f43')}${mk(b,16,14+Math.ceil(a/per)*19+6,'#2d9cdb')}</svg>`}
+  const keep=a-b;return `<svg class="viz" viewBox="0 0 ${W} ${Math.ceil(a/per)*19+22}" width="${W}" role="img" aria-label="${a} circles, ${b} crossed out">${mk(keep,16,14,'#ff9f43')}${(()=>{let g='';for(let i=0;i<b;i++){const k=keep+i,x=16+(k%per)*19,y=14+Math.floor(k/per)*19;g+=mk(1,x,y,'#fff',true)}return g})()}</svg>`}
+function barSVG(parts,total,unk,kind){const W=320,tot=parts.reduce((a,b)=>a+b,0),min=70;let x=10,g='';
+  const lab=(v,u)=>u?'?':v;
+  if(kind==='part'){const w=W-20;g+=`<rect x="10" y="30" width="${w}" height="34" fill="${unk===2?'#ffd23f':'#cfeaff'}" stroke="${INK}" stroke-width="2.5"/><text x="${10+w/2}" y="53" text-anchor="middle" font-size="18" font-weight="800">${lab(total,unk===2)}</text><line x1="10" y1="22" x2="${10+w}" y2="22" stroke="${INK}"/>`;
+    const w1=Math.max(min,w*parts[0]/Math.max(total,1)*.9);g+=`<rect x="10" y="78" width="${w1}" height="34" fill="#cfeaff" stroke="${INK}" stroke-width="2.5"/><text x="${10+w1/2}" y="101" text-anchor="middle" font-size="18" font-weight="800">${parts[0]}</text><rect x="${10+w1}" y="78" width="${w-w1}" height="34" fill="${unk===1?'#ffd23f':'#cfeaff'}" stroke="${INK}" stroke-width="2.5"/><text x="${10+w1+(w-w1)/2}" y="101" text-anchor="middle" font-size="18" font-weight="800">${lab(parts[1],unk===1)}</text>`;
+    return `<svg class="viz" viewBox="0 0 ${W} 124" width="${W}" role="img" aria-label="Bar model">${g}</svg>`}
+  // compare: two bars
+  const m=Math.max(parts[0],parts[1]),w=W-20,w0=w*parts[0]/m,w1=w*parts[1]/m;
+  return `<svg class="viz" viewBox="0 0 ${W} 104" width="${W}" role="img" aria-label="Comparison bars"><rect x="10" y="12" width="${w0}" height="30" fill="#cfeaff" stroke="${INK}" stroke-width="2.5"/><text x="${10+w0/2}" y="33" text-anchor="middle" font-size="17" font-weight="800">${parts[0]}</text><rect x="10" y="58" width="${w1}" height="30" fill="#cfeaff" stroke="${INK}" stroke-width="2.5"/><text x="${10+w1/2}" y="79" text-anchor="middle" font-size="17" font-weight="800">${parts[1]}</text><rect x="${10+Math.min(w0,w1)}" y="${w0>w1?58:12}" width="${Math.abs(w0-w1)}" height="30" fill="#ffd23f" stroke="${INK}" stroke-width="2.5" stroke-dasharray="5 3"/><text x="${10+Math.min(w0,w1)+Math.abs(w0-w1)/2}" y="${w0>w1?79:33}" text-anchor="middle" font-size="17" font-weight="800">?</text></svg>`}
+GEN.story=function(L){const who=pick(['Sam','Mia','Leo','Zoe','Aayam']),thing=pick(['soccer balls','cones','jerseys','water bottles','stickers']);let q,a,hint,vis='';
+  if(L===1){const x=rnd(3,10),y=rnd(2,9);if(Math.random()<.5){q=`${who} had ${x} ${thing}. A friend gave ${who} ${y} more. How many now?`;a=x+y;hint='Joining means add.';vis=dotsSVG(x,y,'join')}else{const t=x+y;q=`${who} had ${t} ${thing} and gave away ${y}. How many are left?`;a=x;hint='Taking away means subtract.';vis=dotsSVG(t,y,'take')}}
+  else if(L===2){const x=rnd(11,60),y=pick([10,20,5,15]);if(Math.random()<.5){q=`${who} had ${x} ${thing}. Then ${y} more came in. How many in all?`;a=x+y;hint='Joining means add.';vis=barSVG([x,y],a,2,'part')}else{q=`${who} had ${x+y} ${thing}. ${y} were lost. How many are left?`;a=x;hint='Taking away means subtract.';vis=barSVG([x+y,y],x+y,1,'part').replace('>'+(x+y)+'<','>'+(x+y)+'<')}}
+  else{const x=rnd(21,60),y=rnd(11,38);if(Math.random()<.5){q=`${who} has ${x+y} ${thing}. Sam has ${x}. How many <b>more</b> does ${who} have?`;a=y;hint='Compare: subtract the smaller from the bigger.';vis=barSVG([x+y,x],a,0,'cmp')}else{const z=rnd(5,15);q=`${who} had ${x} ${thing}, then got ${y} more and lost ${z}. How many now?`;a=x+y-z;hint='Two steps: add first, then take away.';vis=''}}
+  return{prompt:q,visual:vis,answer:a,choices:opts(a,[a+1,a-1,a+10,a-10,a+2].filter(x=>x>=0)),hint}};
+
+/* ---------- v7: bigger banks, no repeats ---------- */
+const MORE={
+ force:[
+  [1,'Which action is a push?','pushing a shopping cart',['pulling a wagon','tugging a rope','opening a drawer by the handle'],'A push moves something away from you.'],
+  [1,'Which action is a pull?','tugging a rope',['kicking a ball','pushing a door','shoving a box'],'A pull brings something toward you.'],
+  [1,'What makes a stopped bike start to move?','a force',['a color','a smell','a shadow'],'A push or pull is needed to start motion.'],
+  [1,'A ball sits still on the grass. What can make it move?','a push or a pull',['nothing at all','a shadow','the color green'],'Forces make things start moving.'],
+  [2,'Which will roll fastest down the same hill?','a round ball',['a flat book','a square block','a bag of sand'],'Round things roll easily.'],
+  [2,'Which object is easiest to push?','an empty box',['a box full of books','a big rock','a full suitcase'],'Lighter things need less force.'],
+  [2,'What happens when you push a wagon harder?','it moves faster',['it gets smaller','it turns blue','it floats'],'A bigger force makes more motion.'],
+  [2,'A ball rolling on the ground slows down and stops. What is one reason?','friction',['it got tired','it got bored','the sun went down'],'Rubbing against the ground slows it.'],
+  [2,'Which pulls on a paper clip without touching it?','a magnet',['a spoon','a ruler','a crayon'],'Magnets pull iron and steel.'],
+  [2,'You throw a ball up. What brings it back down?','gravity',['wind only','magnetism','sound'],'Gravity pulls everything toward the Earth.'],
+  [3,'Which surface has the MOST friction?','rough sandpaper',['smooth ice','a waxed floor','a glass table'],'Rough surfaces rub more.'],
+  [3,'Why do wagons have wheels?','wheels roll, so there is less friction',['wheels make it heavier','wheels make it stick','wheels make it quiet'],'Rolling has less friction than sliding.'],
+  [3,'Two kids push opposite sides of a box. The kid on the left pushes harder. Which way does the box move?','to the right',['to the left','up','it does not move'],'The box moves the way the bigger push goes.'],
+  [3,'A magnet can pick up a nail because…','magnets pull without touching',['magnets are sticky','nails are alive','magnets are heavy'],'Magnetic force works across a small gap.'],
+  [3,'A bike slows down when you squeeze the brakes. The brakes use…','friction',['a magnet','light','sound'],'Brakes rub on the wheel.'],
+  [3,'Which will a magnet pick up?','a steel screw',['a plastic spoon','a rubber eraser','a glass marble'],'Steel and iron are attracted.']],
+ sound:[
+  [1,'Which instrument do you hit to play?','a drum',['a flute','a trumpet','a harmonica'],'Hitting makes the drum vibrate.'],
+  [1,'Which instrument do you blow into?','a trumpet',['a drum','a triangle','a piano'],'Blowing makes air vibrate inside.'],
+  [1,'A quiet sound is also called…','soft',['loud','colorful','heavy'],'Soft means quiet.'],
+  [1,'Which can make a sound?','a bell',['a shadow','a rainbow','a cloud'],'Bells vibrate when hit.'],
+  [2,'Volume tells us how…','loud or quiet a sound is',['high or low a sound is','fast a sound is','hot a sound is'],'Volume is loudness.'],
+  [2,'You walk away from a loud speaker. The sound gets…','quieter',['louder','hotter','colorful'],'Sound gets weaker with distance.'],
+  [2,'Which makes a higher sound?','a small bell',['a big bell','a giant drum','a tuba'],'Small things make high sounds.'],
+  [2,'You pluck a rubber band and hear a sound because it…','vibrates',['freezes','glows','shrinks'],'Plucking makes it vibrate.'],
+  [2,'Which is a loud sound?','a siren',['a whisper','a mouse step','a sigh'],'Sirens are made to be loud.'],
+  [3,'A longer guitar string makes a…','lower pitch',['higher pitch','louder sound only','no sound'],'Long strings vibrate slowly.'],
+  [3,'An echo is…','a sound bouncing back',['a very loud sound','a high sound','a sound that stops'],'Sound bounces off hard walls.'],
+  [3,'Which best blocks loud noise?','thick foam',['thin paper','a net','a glass of water'],'Thick soft stuff absorbs sound.'],
+  [3,'A tuning fork touches water and makes splashes. Why?','it is vibrating',['it is hot','it is magnetic','it is melting'],'Vibrations make the water jump.'],
+  [3,'Which helps you hear a faint sound?','a cupped hand behind your ear',['covering your ear','earmuffs','moving farther away'],'It collects more sound.'],
+  [3,'A hit drum skin stops vibrating. The sound…','stops',['gets louder','gets higher','turns to light'],'No vibration, no sound.']],
+ matter:[
+  [1,'Which is a gas?','air',['juice','wood','sand'],'Gases spread out.'],
+  [1,'Which is a liquid?','milk',['ice','a brick','a spoon'],'Liquids pour.'],
+  [1,'Which is a solid?','a pencil',['steam','soda','air'],'Solids keep their shape.'],
+  [1,'Which feels soft?','a pillow',['a brick','a rock','a nail'],'Soft things squish.'],
+  [2,'Which object floats in water?','a wooden block',['a rock','a coin','a key'],'Some light things float.'],
+  [2,'Which material is see-through?','clear glass',['wood','metal','cardboard'],'You can see through it.'],
+  [2,'What shape does a liquid take?','the shape of its container',['a cube always','a ball always','no shape ever'],'Liquids fill the bottom of a container.'],
+  [2,'Which is heavy for its size?','a metal toy car',['a foam ball','a balloon','a feather'],'Metal is heavy.'],
+  [2,'Which word describes a rubber ball?','bouncy',['invisible','liquid','gas'],'Properties tell how things act.'],
+  [3,'Which change is melting?','ice turning into water',['water turning into steam','water turning into ice','steam turning into water'],'Melting: solid to liquid.'],
+  [3,'An ice pop left in the sun…','melts',['freezes harder','turns to steam instantly','grows'],'Heat melts ice.'],
+  [3,'Steam turns into drops on a cold mirror. This is called…','condensing',['melting','freezing','burning'],'Gas cools into liquid.'],
+  [3,'Which dissolves in water?','sugar',['sand','a pebble','a marble'],'Sugar mixes in and seems to vanish.'],
+  [3,'A solid has…','a shape of its own',['no shape','the shape of a cup','the shape of the air'],'Solids keep their shape.'],
+  [3,'When water freezes it becomes…','ice, a solid',['steam','a cloud','a gas'],'Cold turns liquid into solid.']],
+ life:[
+  [1,'A baby chicken is called a…','chick',['calf','cub','pup'],'Chicks hatch from eggs.'],
+  [1,'Which animal lives in water?','a fish',['a cow','a horse','a cat'],'Fish breathe underwater.'],
+  [1,'Which plant part takes in water from the soil?','roots',['flowers','leaves','petals'],'Roots drink.'],
+  [1,'Which plant part uses sunlight to make food?','leaves',['roots','seeds','soil'],'Leaves catch sunlight.'],
+  [2,'Which animal has fur?','a bear',['a frog','a fish','a snake'],'Mammals have fur or hair.'],
+  [2,'Which animal has feathers?','an eagle',['a lion','a frog','a shark'],'Birds have feathers.'],
+  [2,'What do fish use to breathe?','gills',['lungs like people','feathers','fur'],'Gills take air from water.'],
+  [2,'Which is a need for all animals?','food',['toys','television','jewelry'],'All animals need food, water and air.'],
+  [2,'A baby dog is called a…','puppy',['kitten','chick','cub'],'Young animals have special names.'],
+  [3,'Seeds can travel by wind, water or…','animals',['magnets','sound','shadows'],'Animals carry seeds on fur or in their bellies.'],
+  [3,'A tadpole grows into a…','frog',['fish','snake','turtle'],'Tadpoles are baby frogs.'],
+  [3,'A predator is an animal that…','hunts other animals',['eats only plants','is a baby','is a plant'],'Predators hunt prey.'],
+  [3,'A herbivore eats…','plants',['only meat','rocks','plastic'],'Herbi means plant.'],
+  [3,'Why do bears sleep a lot in winter?','food is hard to find',['they hate snow','they are bored','the sun is hot'],'Sleeping saves energy.'],
+  [3,'Plant leaves turn toward the…','light',['wind','dark','floor'],'Plants need light.']],
+ earth:[
+  [1,'What do we call soft white flakes of frozen water that fall?','snow',['hail','fog','wind'],'Snow is frozen water.'],
+  [1,'Which season usually has the warmest weather?','summer',['winter','fall','spring'],'Summer is hot.'],
+  [1,'Which is a rock?','granite',['milk','air','water'],'Granite is a hard rock.'],
+  [1,'Where does the Sun rise?','in the east',['in the west','at night','under the sea'],'Rises east, sets west.'],
+  [2,'The path the Earth takes around the Sun is called an…','orbit',['river','echo','eclipse'],'An orbit is a path around.'],
+  [2,'Which tool shows wind direction?','a weather vane',['a thermometer','a ruler','a scale'],'A weather vane points the way the wind blows.'],
+  [2,'Soil is made of…','tiny bits of rock and dead plants',['only water','glass and metal','plastic bits'],'Rock pieces and humus.'],
+  [2,'Which is a natural resource?','water',['a toy','a phone','a plastic bottle'],'Natural resources come from the Earth.'],
+  [2,'A shadow forms when something…','blocks the light',['makes the wind','is cold','is loud'],'Shadows are where light cannot reach.'],
+  [3,'The Moon is…','a big rock that circles the Earth',['a star','a planet','a cloud'],'The Moon orbits Earth.'],
+  [3,'Which gives off its own light?','the Sun',['the Moon','the Earth','a mirror'],'Stars make light; the Moon reflects it.'],
+  [3,'Rain, snow and hail are all called…','precipitation',['evaporation','erosion','gravity'],'Water that falls from clouds.'],
+  [3,'Why is summer hotter than winter?','sunlight shines more directly and days are longer',['the Moon is hot','the wind stops','Earth moves away'],'More direct sunlight means more heat.'],
+  [3,'A volcano erupts. What comes out?','hot melted rock (lava)',['cold water','snow','sand only'],'Lava is melted rock.'],
+  [3,'Wind blowing sand makes…','dunes',['volcanoes','oceans','rivers'],'Wind piles sand into dunes.']]
+};
+const MOREC={
+ force:[[4,'Which change makes a toy car go slower down a ramp?','a rough, bumpy ramp',['a smoother ramp','a steeper ramp','a waxed ramp'],'More friction slows it.'],
+  [4,'A heavy box will not move. What can you do?','push harder or get help',['push softer','wait','paint it'],'More force can move it.'],
+  [4,'Why does a feather fall slower than a rock?','the air pushes against it more',['gravity skips it','it is bigger','it is warmer'],'Air resistance matters more for light things.'],
+  [4,'Which force slows moving things on the ground?','friction',['sound','light','magnets only'],'Rubbing slows motion.']],
+ sound:[[4,'Why do you hear an echo in a big empty room?','sound bounces off the hard walls',['sound gets hotter','walls make light','sound turns to wind'],'Hard walls reflect sound.'],
+  [4,'A drum hit harder makes a…','louder sound',['higher pitch only','silent sound','lighter sound'],'Bigger vibrations are louder.'],
+  [4,'Which is NOT needed to hear a sound?','light',['something that vibrates','something to travel through','an ear'],'Sound needs vibration, a medium and an ear.'],
+  [4,'Bats find food in the dark using…','echoes',['magnets','colors','smell only'],'They listen to echoes.']],
+ matter:[[4,'Which can you squeeze into a smaller space?','a gas like air',['a rock','a block of wood','a solid ball'],'Gases can be compressed.'],
+  [4,'You stir salt into water and it seems to disappear. It…','dissolved',['turned into gas','turned to rock','froze'],'It mixed in.'],
+  [4,'Why do pot handles often use wood or plastic?','they do not get hot fast',['they are shiny','they are heavy','they melt easily'],'They are poor heat conductors.'],
+  [4,'A puddle freezes at night. The water…','became a solid',['became a gas','vanished forever','became metal'],'Cold makes ice.']],
+ life:[[4,'Which is a decomposer?','a mushroom',['a lion','a rabbit','a daisy'],'Decomposers break down dead things.'],
+  [4,'A pond dries up. What happens to the fish?','they cannot live there',['they climb trees','they grow legs overnight','nothing'],'Fish need water.'],
+  [4,'A cactus lives in the desert because it…','stores water',['needs lots of rain','lives in the ocean','eats insects only'],'Adaptations help living things survive.'],
+  [4,'Which animal is an omnivore?','a bear',['a cow','a lion','a rabbit'],'Omnivores eat plants and animals.']],
+ earth:[[4,'Why does the Moon seem to glow?','it reflects light from the Sun',['it makes its own light','it is on fire','it is a star'],'Moonlight is reflected sunlight.'],
+  [4,'What causes the seasons?','the tilt of the Earth as it orbits the Sun',['the Moon moving','clouds','the wind'],'The tilt changes how directly sunlight hits.'],
+  [4,'A river carries sand and rocks to…','the ocean or a lake',['the clouds','the Sun','the Moon'],'Rivers flow downhill to larger water.'],
+  [4,'How long does the Earth take to spin once?','about one day (24 hours)',['one year','one month','one hour'],'One rotation is a day.']]
+};
+for(const k in MORE){MORE[k].forEach(x=>SCI[k].push(x));MOREC[k].forEach(x=>SCIC[k].push(x))}
+SCENE_MAP.push(['pushing a shopping cart','push'],['Which action is a pull','pull'],['roll fastest down','hill'],['brings it back down','gravity'],['MOST friction','friction'],['opposite sides of a box','balance'],['Which instrument do you hit','drum'],['pluck a rubber band','string'],['longer guitar string','string'],['ice pop left in the sun','melt'],['Which change is melting','melt'],['Which plant part','plant'],['Plant leaves turn','plant'],['A predator is','foodchain'],['gives off its own light','day'],['The Moon is','moon'],['Rain, snow and hail','rain'],['path the Earth takes','day'],['Moon seem to glow','moon']);
+/* reading generators with bigger pools */
+const WP=(b)=>pick(b);
+GEN.vce=function(L){const pairs=[['cap','cape'],['tub','tube'],['hop','hope'],['kit','kite'],['pin','pine'],['mad','made'],['rid','ride'],['not','note'],['cut','cute'],['plan','plane'],['cub','cube'],['rob','robe'],['hat','hate'],['fin','fine'],['dim','dime'],['slid','slide'],['bit','bite'],['can','cane'],['tap','tape'],['mop','mope'],['pet','Pete'.toLowerCase()],['glob','globe'],['spin','spine'],['quit','quite'],['strip','stripe']];
+  const nl=['nape','hade','mide','nipe','dote','fute','pake','lide','bope','rame','wibe','jate','sode','tupe','vake','cobe','dime','gite','fale','mube'],ns=['sig','lat','sug','nen','tid','nup','sim','hon','sud','dem','san','fab','pon','gid','lud','yom','hup','dib','vot','swin','bab','skut','hap','fisp','stut','jod','vep','clum','drap','frib'];
+  const wantLong=Math.random()<.65;let longs,shorts;if(L===1){const p=shuffle(pairs.filter(x=>x[1]!=='pete'));longs=p.map(x=>x[1]);shorts=p.map(x=>x[0])}else{longs=nl;shorts=ns}
+  const ans=wantLong?pick(longs):pick(shorts),others=shuffle(wantLong?shorts:longs).slice(0,2),ch=shuffle([ans,...others]);
+  return{prompt:(L>1?'Silly-word alert! ':'')+`Which word has a <b>${wantLong?'LONG':'SHORT'}</b> vowel sound?`,answer:ans,choices:ch,say:ch,hint:wantLong?'A silent e at the end makes the vowel say its name.':'No silent e, so the vowel stays short.',text:true}};
+GEN.rhyme=function(L){const fam={ind:['kind','find','mind','bind','blind','grind'],old:['hold','fold','cold','gold','told','sold'],ild:['wild','mild','child'],ost:['most','host','post','ghost'],ight:['light','night','bright','fright','flight','sight'],ake:['cake','bake','lake','make','take','shake'],ain:['rain','train','plain','brain','chain','drain'],eat:['seat','heat','meat','beat','treat','wheat'],oat:['goat','boat','coat','float','throat','moat'],ail:['mail','tail','snail','trail','nail','sail']};
+  const near={ind:['kin','king','kid','kit'],old:['hole','hood','hop','hot'],ild:['mill','will','wide','wilt'],ost:['mist','mast','must','moat'],ight:['lit','lift','lid','lip'],ake:['cap','cab','cane','cave'],ain:['pan','pin','pane','pail'],eat:['set','sat','seed','sheet'],oat:['got','gate','cot','boot'],ail:['all','ill','tall','mill']};
+  const far=['cat','sun','lamp','fish','jump','tent','drum','frog','nest','book','star','moon'];
+  const keys=L===1?['ind','old','ake','ain','eat']:Object.keys(fam);const k=pick(keys),f=shuffle(fam[k]),t=f[0],ans=f[1];const d=shuffle(L===3?near[k].filter(x=>!fam[k].includes(x)):far).slice(0,3);
+  return{prompt:`Which word is in the same family as <b>${t}</b>?`,answer:ans,choices:shuffle([ans,...d]),say:[t],hint:`Words in the -${k} family end with the same sounds.`,text:true}};
+GEN.ending=function(L){const bank=L===1?['jump','play','help','walk','cook','paint','kick','look','talk','climb','jump','fill','pull','farm']:L===2?['make','bake','hope','ride','use','dance','race','shine','smile','close','chase','bike','save','shake']:['hop','run','sit','stop','clap','hug','plan','swim','skip','grab','drop','jog','tap','nod'];
+  const w=pick(bank),suf=pick(['ing','ed']);const drop=w.endsWith('e'),dbl=L===3;const base=drop?w.slice(0,-1):w,last=w[w.length-1];
+  const right=dbl?w+last+suf:drop?base+suf:w+suf;const c=[w+suf,base+suf,w+last+suf,w+'e'+suf,w+suf[0]+suf].filter(x=>x!==right);
+  return{prompt:`Add <b>-${suf}</b> to <b>${w}</b>.`,answer:right,choices:opts(right,c),hint:dbl?'Short word, one vowel, one consonant: double the last letter.':drop?'Drop the silent e before adding the ending.':'Just add the ending.',text:true}};
+GEN.sight=function(){const b=[['I like to ___ hello to my friends.','say'],['Yesterday, Coach ___ we did a great job.','said'],['Every morning, Mom ___ good luck.','says'],['Aayam is ___ the words out loud.','saying'],['Tomorrow I will ___ thank you.','say'],['The ref ___ the game is over.','says'],['My teacher ___ to line up yesterday.','said'],['Dad always ___ "good night."','says'],['I ___ please when I ask for a snack.','say'],['She ___ she was hungry last night.','said'],['What did you ___ to the coach?','say'],['My friend is ___ goodbye now.','saying'],['The sign ___ stop.','says'],['He ___ "thank you" after the game.','said']];
+  const [s,a]=pick(b);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:shuffle(['say','says','said','saying']),hint:'Look for clues: yesterday, every day, right now, or tomorrow.',text:true}};
+const NS_MORE=[['cloze']];
+
+GEN.cloze=function(L){const b=[
+ [1,'The coach blew her ___ to start the game.','whistle','rocket','leaf'],[1,'Max tied his ___ before the game.','cleats','clouds','ladders'],[1,'We were so ___ when our team won the cup.','happy','heavy','hollow'],[1,'After the game, the players drank cold ___.','water','pencils','shoes'],
+ [1,'The cat curled up on the soft ___.','rug','rock','roof'],[1,'I use a ___ to write my name.','pencil','pillow','puddle'],[1,'The bird built a ___ in the tree.','nest','nose','nail'],[1,'We eat soup with a ___.','spoon','spade','spider'],[1,'At night, I sleep in my ___.','bed','bag','bat'],[1,'The dog wagged its ___.','tail','tent','tooth'],[1,'It is cold, so I wear a ___.','coat','cart','cake'],[1,'I read a ___ before bed.','book','boat','bone'],
+ [2,'Yesterday, Mia ___ the ball to her friend.','passed','pass','passing'],[2,'The boys ___ soccer at recess every day.','play','plays','playing'],[2,'The goalie ___ the ball every time.','catches','catch','catching'],[2,'Dad will ___ us to practice in the car.','drive','dive','drip'],[2,'The sun was hot, so we sat in the ___ to rest.','shade','cheese','wheel'],
+ [2,'Last week, we ___ to the zoo.','went','go','going'],[2,'The twins ___ the same shirt today.','wear','wears','wearing'],[2,'She is ___ her bike right now.','riding','rode','rides'],[2,'The ___ was so bright it hurt my eyes.','light','night','kite'],[2,'We ___ our hands before we eat.','wash','washes','washed up'],[2,'My brother ___ me a story last night.','read','reads','reading'],[2,'I saw two ___ playing in the grass.','puppies','puppy','puppied'],
+ [3,'Ben was ___ because he lost his favorite shoe.','sad','sand','said'],[3,'The ball rolled ___ the hill and into the lake.','down','doll','dawn'],[3,'Please ___ the door when you leave.','close','clothes','cloud'],[3,'I can\'t ___ for the game on Friday!','wait','weight','wheat'],[3,'We took a ___ at the rest stop.','break','brake','bread'],
+ [3,'The team worked ___ to win the match.','together','tomorrow','toward'],[3,'It was a ___ day, so we wore raincoats.','rainy','ready','rocky'],[3,'The scientist wrote down what she ___ in her notebook.','observed','obeyed','offered'],[3,'The ___ was so quiet you could hear a pin drop.','room','broom','roam'],[3,'Our class ___ the answer after we read the page.','found','fund','fond'],[3,'My shoe is too ___; I need a bigger size.','tight','light','right'],[3,'The soccer ball is ___ than a golf ball.','bigger','biggest','big'],[3,'A caterpillar ___ into a butterfly.','changes','change','changing']];
+  const pool=b.filter(x=>x[0]<=L&&x[0]>=Math.max(1,L-1));const it=pick(pool.length?pool:b);
+  return{prompt:it[1].replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:it[2],choices:shuffle([it[2],it[3],it[4]]),hint:'Read the whole sentence. Which word makes sense?',text:true,cols:1}};
+GEN.nonsense=function(L){const real1=['grain','book','juice','tray','pie','chunk','throne','phrase','sigh','fright','ghost','sky','style','myth','scheme','chrome','bright','shrimp','thrash','crayon','float','spoon','pointer','stray','brook','thrill','shred','light'],
+  real2=['robot','delay','remain','protect','decide','program','minus','nomad','donate','begin','music','tulip','pilot','basket','pencil','happen'],
+  sil=['dage','torm','chot','nirk','hent','sarp','wune','skeld','thoom','strem','glold','nupe','trast','blum','korm','wirt','brab','theb','vink','gurp','frilt','sprim','whead','daith','plorf','snib','zeft','crunk','vlam','drosp'];
+  if(L===1){const a=pick(real1),ch=shuffle([a,...shuffle(sil).slice(0,2)]);return{prompt:'Which one is a <b>real</b> word?',answer:a,choices:ch,say:ch,hint:'Sound it out. Real words have a meaning. Silly words do not.',text:true}}
+  if(L===2){const s=pick(sil),ch=shuffle([s,...shuffle(real1).slice(0,2)]);return{prompt:'Which one is a <b>silly</b> word that is not real?',answer:s,choices:ch,say:ch,hint:'Two are real words you know. One is made up.',text:true}}
+  const a=pick(real2),ch=shuffle([a,...shuffle(sil).slice(0,2)]);return{prompt:'Which one is a <b>real</b> word?',answer:a,choices:ch,say:ch,hint:'Split a long word into chunks, then check if it means something.',text:true}};
+GEN.c_syl=function(){const w=[['robot',2],['music',2],['banana',3],['tulip',2],['elephant',3],['detective',3],['basketball',3],['pencil',2],['butterfly',3],['cat',1],['soccer',2],['stadium',3],['dinosaur',3],['rabbit',2],['watermelon',4],['helicopter',4],['sun',1],['pumpkin',2],['umbrella',3],['astronaut',3],['jump',1],['computer',3]];const [x,n]=pick(w);return{prompt:`How many syllables (beats) are in <b>${x}</b>?`,answer:n,choices:[1,2,3,4],say:[x],hint:'Clap it out. Each clap is one syllable.'}};
+GEN.c_igh=function(){const a=pick(['flight','bright','night','light','sigh','fright','might','tight','right','sight','fight']),o=shuffle(['fist','list','twin','brisk','gift','milk','swim','pink','lift','bring','fish','trip']).slice(0,2),ch=shuffle([a,...o]);return{prompt:'Which word has the long <b>i</b> sound spelled <b>igh</b>?',answer:a,choices:ch,say:ch,hint:'Look for the letters i-g-h in the word.',text:true}};
+GEN.c_endy=function(){const w=[['try','tried'],['cry','cried'],['carry','carried'],['hurry','hurried'],['study','studied'],['copy','copied'],['bury','buried'],['marry','married'],['worry','worried'],['fly','flew']].slice(0,9);const [b,r]=pick(w);const pool=[b+'ed',b.slice(0,-1)+'ed',b+'d',b+'ied',b+'ing'].filter(x=>x!==r);return{prompt:`Add <b>-ed</b> to <b>${b}</b>.`,answer:r,choices:opts(r,pool),hint:'Change y to i, then add -ed.',text:true}};
+GEN.c_heart=function(){const b=[['I ___ like a snack.','would'],['You ___ wash your hands.','should'],['I ___ ride my bike if it were sunny.','could'],['I have ___ brother.','one'],['He ate it ___ time.','twice'],['I am ___ at home.','alone'],['We have ___ cats.','two'],['I ___ eat the pizza.','would'],['___ is my backpack.','here'],['Put it over ___.','there'],['I went to the park ___ yesterday.','once'],['She has ___ one pencil.','only'],['You ___ look both ways.','should'],['I ___ not hear you.','could']];const [s,a]=pick(b);const pool=['would','should','could','one','once','only','alone','twice','two','here','there'];const ch=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:ch,hint:'Read the whole sentence and pick the word that fits.',text:true}};
+GEN.c_conj=function(){const b=[['I like soccer ___ I do not like rain.','but'],['Do you want pizza ___ pasta?','or'],['Mom ___ Dad came to my game.','and'],['I wanted to play, ___ it was raining.','but'],['We can walk ___ ride our bikes.','or'],['I packed a ball ___ a water bottle.','and'],['I am tired, ___ I want to keep playing.','but'],['Would you like tea ___ juice?','or'],['The dog barked ___ the cat ran away.','and'],['I can swim, ___ I cannot dive.','but'],['Pick a red ___ a blue shirt.','or'],['We sang ___ we danced.','and']];const [s,a]=pick(b);return{prompt:s.replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),answer:a,choices:shuffle(['and','but','or']),hint:'And adds, but shows a difference, or gives a choice.',text:true,cols:3}};
+/* never repeat in a run; avoid the last few runs */
+function fresh(s){const hist=save.seenq||(save.seenq={}),h=hist[s]||(hist[s]=[]);let it,key,t=0;
+  const mk=x=>(plain(x.prompt+' '+(x.big||''))+'|'+x.answer+'|'+((x.visual||'').length)+((x.visual||'').slice(-60))).slice(0,140);
+  do{it=GEN[s](lv(s));key=mk(it);t++}while(((run.seen.has(key))||(t<8&&h.includes(key)))&&t<60);
+  run.seen.add(key);h.push(key);if(h.length>24)h.shift();return it}
+
+GEN.c_frac=function(){const F=['1/2','1/3','1/4'],V={'1/2':.5,'1/3':1/3,'1/4':.25};const t=rnd(0,3);
+  if(t===0){const a=pick(F);let b;do{b=pick(F)}while(b===a);const big=Math.random()<.5,ans=(V[a]>V[b])===big?a:b;return{prompt:`Which is the <b>${big?'bigger':'smaller'}</b> piece: ${a} or ${b}?`,answer:ans,choices:[a,b],hint:'More equal parts means smaller pieces.',text:true,cols:2}}
+  if(t===1){const n=pick([2,3,4]);return{prompt:`How many <b>${FRAC[n]}</b> make one whole?`,answer:n,choices:opts(n,[2,3,4,5,6]),hint:`${n} ${FRAC[n]} fill one whole.`}}
+  if(t===2){const n=pick([2,3,4]),k=rnd(1,n-1);const ans=`${k}/${n}`;return{prompt:`A pizza is cut into ${n} equal slices. You eat ${k}. What fraction did you eat?`,answer:ans,choices:opts(ans,[`${n}/${k}`,`${k}/${n+1}`,`${n-k}/${n}`,`${k+1}/${n}`,`1/${n+1}`].filter(x=>x!==ans)),hint:`${k} out of ${n} equal slices.`,text:true}}
+  const which=Math.random()<.5,ans=which?'1/2':'1/4';return{prompt:`Which fraction is the <b>${which?'biggest':'smallest'}</b> piece?`,answer:ans,choices:shuffle(F),hint:'More equal parts means smaller pieces.',text:true}};
+const _share=GEN.share;
+GEN.share=function(L){if(L===2){const n=pick([3,4]),k=rnd(1,n-1),shape=pick(['rect','circle']),ans=`${k}/${n}`;return{prompt:'What fraction of the shape is colored?',visual:shareSVG(shape,n,k),answer:ans,choices:opts(ans,[`${n-k}/${n}`,`${k}/${n+1}`,`${n}/${k}`,`${k+1}/${n}`]),hint:`${k} colored parts out of ${n} equal parts.`,text:true}}
+  if(L===1&&Math.random()<.5){const n=pick([2,3,4]),shape=pick(['rect','circle']);return{prompt:'How many equal parts is this shape cut into?',visual:shareSVG(shape,n,0),answer:n,choices:shuffle([2,3,4,5]).slice(0,4),hint:'Count each part.'}}
+  return _share(L)};
+
+/* ---------- save ---------- */
+const KEY='goalrush.v1';
+const BALLS=[['#ffffff','#222222','Classic',0],['#ff6b35','#ffffff','Fire',20],['#2d9cdb','#ffffff','Ocean',50],['#9b51e0','#ffd23f','Galaxy',100],['#ffd23f','#0b1a2b','Gold',180],['#1fa856','#ffffff','Pitch',300]];
+let save={coins:0,goals:0,ball:0,stars:{},lv:{},stat:{},log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function ballSVG(i,size=38){const b=BALLS[i]||BALLS[0];return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${b[0]}" stroke="#0b1a2b" stroke-width="3"/><polygon points="20,11 28,17 25,27 15,27 12,17" fill="${b[1]}"/><g stroke="${b[1]}" stroke-width="2.5"><line x1="20" y1="11" x2="20" y2="3"/><line x1="28" y1="17" x2="36" y2="14"/><line x1="25" y1="27" x2="30" y2="35"/><line x1="15" y1="27" x2="10" y2="35"/><line x1="12" y1="17" x2="4" y2="14"/></g></svg>`}
+const lv=s=>save.lv[s]||1;
+if(!Array.isArray(save.log))save.log=[];
+
+/* ---------- sound ---------- */
+let AC=null,muted=false;
+function beep(f,d=.12,t='square'){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const yay=()=>{beep(660,.1);setTimeout(()=>beep(880,.15),90)},oops=()=>beep(180,.25,'sawtooth');
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+function confetti(){const cols=['#ffd23f','#ff6b35','#2d9cdb','#9b51e0','#1fa856'];for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';c.style.left=rnd(0,100)+'vw';c.style.background=pick(cols);c.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+
+/* ---------- screens ---------- */
+const app=$('#app');
+function stars(n){return `<span class="st" aria-label="${n} of 3 stars">${[0,1,2].map(i=>i<n?'<i>★</i>':'★').join('')}</span>`}
+let curSubj=null;
+function starsOf(k){return save.stars[k]||0}
+function home(){
+  curSubj=null;document.documentElement.style.setProperty('--b1',BALLS[save.ball][0]);
+  app.innerHTML=`<div class="bar"><div class="logo">Goal Rush<small>OBBY CUP</small></div><div style="display:grid;gap:8px;justify-items:end"><span class="pill">Coins <b>${save.coins}</b></span><span class="pill">Goals <b>${save.goals}</b></span></div></div>
+  <p style="margin:6px 0 0;font-size:18px;font-weight:600">Pick a subject.</p>
+  <div class="worlds">${SUBJECTS.map((sj,i)=>{const sk=TREE[sj],done=sk.filter(x=>starsOf(x.id)>0).length;return `<button class="world" style="--c:${['#ff6b35','#9b51e0','#1fa856'][i]}" data-s="${sj}"><h3>${SUBJ_ICON[sj]} ${sj}</h3><p>${done} of ${sk.length} skills started</p><span class="st">${stars(Math.round(sk.reduce((a,x)=>a+starsOf(x.id),0)/sk.length))}</span></button>`}).join('')}</div>
+  <h2 style="font-size:20px;margin-bottom:10px">Ball locker</h2>
+  <div class="locker">${BALLS.map((b,i)=>`<button class="ballbtn" data-b="${i}" aria-pressed="${save.ball===i}" ${save.coins<b[3]?'disabled':''} aria-label="${b[2]} ball${save.coins<b[3]?', needs '+b[3]+' coins':''}">${ballSVG(i,38)}</button>`).join('')}</div>
+  <p class="lock-note">${(()=>{const n=BALLS.find(b=>b[3]>save.coins);return n?`Next ball: ${n[2]} at ${n[3]} coins.`:'You unlocked every ball!'})()}</p>
+  <div class="foot"><button class="btn ghost" id="parent">Parent view</button></div>`;
+  app.querySelectorAll('.world').forEach(b=>b.onclick=()=>subject(b.dataset.s));
+  app.querySelectorAll('.ballbtn').forEach(b=>b.onclick=()=>{save.ball=+b.dataset.b;persist();home()});
+  $('#parent').onclick=parent;
+}
+function subject(sj){
+  curSubj=sj;const list=TREE[sj];
+  app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:24px">${SUBJ_ICON[sj]} ${sj}</h2><span class="pill">Coins <b>${save.coins}</b></span></div>
+  <div style="display:grid;gap:12px;margin:14px 0">
+  <div class="card" style="padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="font-family:var(--display);font-size:18px">🎲 Mix it up</b><div style="font-size:13px;color:#41505f">10 gates from every ${sj} skill.</div></div><button class="btn hot" data-p="mix_${sj}" style="padding:10px 18px;font-size:16px">Play</button></div>
+  ${list.map((x,i)=>{const prev=list[i-1],tag=prev&&starsOf(prev.id)===0?`<div style="font-size:12px;font-weight:800;color:#9b51e0;margin-top:2px">Best after ${prev.name}</div>`:'';
+   return `<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-family:var(--display);font-size:20px">${x.icon} ${x.name}</b><div style="font-size:13px;color:#41505f">${x.blurb}</div>${tag}</div>${stars(starsOf(x.id))}</div>
+   <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-p="${x.id}" style="padding:10px 18px;font-size:16px">Play</button><button class="btn hot" data-c="${x.id}" style="padding:10px 18px;font-size:16px">⚡ Challenge ${starsOf('ch_'+x.id)?'★'.repeat(starsOf('ch_'+x.id)):''}</button></div></div>`}).join('')}</div>
+  <p class="lock-note">Challenges are harder and earn 3 coins per gate.</p>`;
+  $('#bk').onclick=home;app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startRun(b.dataset.p));app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>startRun(b.dataset.c,true));
+}
+
+let run=null;
+const OBST=[
+ `<svg viewBox="0 0 40 40"><polygon points="20,4 33,34 7,34" fill="#ff6b35" stroke="#0b1a2b" stroke-width="2.5"/><rect x="12" y="20" width="16" height="6" fill="#fff"/><rect x="4" y="34" width="32" height="5" fill="#0b1a2b"/></svg>`,
+ `<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="7" fill="#fff" stroke="#0b1a2b" stroke-width="2.5"/><rect x="4" y="12" width="9" height="7" fill="#d7263d"/><rect x="22" y="12" width="9" height="7" fill="#d7263d"/><line x1="8" y1="19" x2="8" y2="37" stroke="#0b1a2b" stroke-width="4"/><line x1="32" y1="19" x2="32" y2="37" stroke="#0b1a2b" stroke-width="4"/></svg>`,
+ `<svg viewBox="0 0 40 40"><rect x="5" y="6" width="30" height="30" fill="#8a5a3c" stroke="#0b1a2b" stroke-width="2.5"/><line x1="5" y1="16" x2="35" y2="16" stroke="#0b1a2b" stroke-width="2"/><line x1="5" y1="26" x2="35" y2="26" stroke="#0b1a2b" stroke-width="2"/><line x1="20" y1="6" x2="20" y2="16" stroke="#0b1a2b" stroke-width="2"/><line x1="12" y1="16" x2="12" y2="26" stroke="#0b1a2b" stroke-width="2"/><line x1="28" y1="16" x2="28" y2="26" stroke="#0b1a2b" stroke-width="2"/></svg>`,
+ `<svg viewBox="0 0 40 40"><rect x="17" y="18" width="6" height="20" fill="#0b1a2b"/><rect x="3" y="14" width="34" height="8" fill="#ffd23f" stroke="#0b1a2b" stroke-width="2.5" transform="rotate(-18 20 18)"/><circle cx="20" cy="18" r="4" fill="#d7263d" stroke="#0b1a2b" stroke-width="2"/></svg>`];
+function weighted(skills){const w=skills.map(s=>4-lv(s));const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<skills.length;i++){r-=w[i];if(r<=0)return skills[i]}return skills[0]}
+function startRun(id,ch){
+  const sp=runSpec(id,ch),w={id:sp.key,name:sp.name},q=[],n=sp.n;
+  for(let i=0;i<n;i++){let t=0,k;do{k=weighted(sp.types);t++}while(i&&k===q[i-1]&&t<6&&sp.types.length>1);q.push(k)}
+  const off=rnd(0,3);
+  run={w,id,q,n,seen:new Set(),ch:!!ch,i:0,first:0,res:{},miss:[],t0:Date.now(),tries:0,wrong:new Set(),item:null,coins:0,busy:false,off};
+  app.innerHTML=`<div class="bar"><button class="btn ghost" id="quit">← Quit</button><h2 style="font-size:18px;text-align:center">${w.name}</h2><span class="pill">Coins <b id="rc">${save.coins}</b></span></div>
+  <div class="track" id="track">${q.map((_,i)=>`<div class="cell" data-i="${i}">${OBST[(i+off)%4]}<span class="n">${i+1}</span></div>`).join('')}<div class="ball" id="ball" style="left:6px">${ballSVG(save.ball)}</div></div>
+  <div class="card" id="card"></div>`;
+  $('#quit').onclick=()=>curSubj?subject(curSubj):home();nextQ();
+}
+function nextQ(){
+  const r=run;if(r.i>=r.n){return penalty()}
+  const s=r.q[r.i];r.item=fresh(s);r.tries=0;r.wrong=new Set();r.busy=false;
+  document.querySelectorAll('.cell').forEach((c,i)=>c.classList.toggle('now',i===r.i));
+  const it=r.item;
+  $('#card').innerHTML=`<div class="skill"><span>Gate ${r.i+1} of ${r.n} · ${r.ch?'⚡ ':''}${CAT[s][1]}</span>${it.say&&'speechSynthesis' in window?'<button class="hear" id="hear">🔊 Hear it</button>':''}</div>
+  <div class="prompt">${it.prompt}</div>${it.visual||''}${it.big?`<div class="big" ${it.small?'style="font-size:clamp(22px,6.5vw,34px)"':''}>${it.big}</div>`:''}
+  <div class="choices" ${it.cols===1?'style="grid-template-columns:1fr"':''}>${it.choices.map((c,i)=>`<button class="choice" data-k="${i}">${it.cents?c+'¢':c}</button>`).join('')}</div><div class="msg" id="msg" aria-live="polite"></div>`;
+  $('#card').querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(b));
+  const h=$('#hear');if(h)h.onclick=()=>say(it.say.join('. . . '));
+}
+function setBall(i,cls){const b=$('#ball');b.style.left=i>=run.n?'calc(100% - 44px)':`calc(${i*100/run.n}% + 6px)`;if(cls){b.classList.remove('hop','bonk');void b.offsetWidth;b.classList.add(cls)}}
+function answer(btn){
+  const r=run,it=r.item;if(r.busy)return;const val=it.choices[+btn.dataset.k],ok=String(val)===String(it.answer),s=r.q[r.i],m=$('#msg');
+  const st=r.res[s]=r.res[s]||{a:0,c:0};
+  if(ok){
+    btn.classList.add('yes');r.busy=true;yay();
+    if(r.tries===0){const pt=r.ch?3:1;r.first++;st.a++;st.c++;r.coins+=pt;save.coins+=pt;$('#rc').textContent=save.coins}
+    m.className='msg good';m.textContent=r.tries===0?pick(['Clean!','Nice one!','You got it!','Boom!']):'Got it. Keep going!';
+    document.querySelectorAll('.cell')[r.i].classList.add('done');setBall(r.i+1,'hop');r.i++;
+    document.querySelectorAll('.choice').forEach(b=>b.disabled=true);setTimeout(nextQ,950);
+  }else{
+    if(r.tries===0){st.a++;const j=r.i+3;if(j<r.n)r.q[j]=s;r.miss.push({s,q:plain(it.prompt+' '+(it.big||'')),got:String(val),ans:String(it.answer)})}
+    r.tries++;btn.classList.add('no');btn.disabled=true;oops();setBall(r.i,'bonk');
+    const left=it.choices.length-document.querySelectorAll('.choice.no').length;
+    if(r.tries>=3||left<=1){r.busy=true;const k=it.choices.findIndex(c=>String(c)===String(it.answer));const cb=document.querySelectorAll('.choice')[k];cb.classList.add('yes');
+      m.className='msg bad';m.textContent=`The answer is ${it.cents?it.answer+'¢':it.answer}. ${it.hint}`;
+      document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+      setTimeout(()=>{document.querySelectorAll('.cell')[r.i].classList.add('done');setBall(r.i+1,'hop');r.i++;setTimeout(nextQ,700)},2600);
+    }else{m.className='msg bad';m.textContent=r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint}
+  }
+}
+function penalty(){
+  const r=run;document.querySelectorAll('.cell').forEach(c=>c.classList.remove('now'));
+  $('#card').innerHTML=`<div class="skill"><span>Final gate · Penalty kick</span></div><div class="prompt">Pick a corner and shoot!</div>
+  <div class="pen"><div class="net"></div><div class="keeper" id="keeper"><i class="h"></i><i class="b"></i><i class="a1"></i><i class="a2"></i><i class="l"></i></div><div class="zones"><button class="zone" data-z="0">LEFT</button><button class="zone" data-z="1">MIDDLE</button><button class="zone" data-z="2">RIGHT</button></div><div class="pball" id="pball">${ballSVG(save.ball,34)}</div></div><div class="msg" id="msg"></div>`;
+  $('#card').querySelectorAll('.zone').forEach(z=>z.onclick=()=>shoot(+z.dataset.z));
+}
+function shoot(z){
+  const r=run;if(r.busy==='shot')return;r.busy='shot';
+  const k=rnd(0,2),pos=[18,50,82],K=$('#keeper'),B=$('#pball');
+  B.style.left=`calc(${pos[z]}% - 17px)`;B.style.bottom='96px';B.style.transform='scale(.7) rotate(300deg)';
+  K.style.left=`calc(${pos[k]}% - 22px)`;K.style.transform=`rotate(${(k-1)*30}deg)`;
+  setTimeout(()=>{beep(520,.2);confetti();const gp=r.ch?8:3;save.goals++;r.coins+=gp;save.coins+=gp;
+    $('#msg').className='msg good';$('#msg').textContent='GOAL!';setTimeout(finish,1300)},520);
+}
+function finish(){
+  const r=run;const fr=r.first/r.n,stars=fr>=.9?3:fr>=.7?2:1;
+  if(stars>(save.stars[r.w.id]||0))save.stars[r.w.id]=stars;
+  const ups=[];
+  if(!r.ch)for(const s in r.res){const x=r.res[s],t=save.stat[s]=save.stat[s]||{a:0,c:0};t.a+=x.a;t.c+=x.c;
+    if(x.a>=2){const acc=x.c/x.a;if(acc>=.8&&lv(s)<3){save.lv[s]=lv(s)+1;save.coins+=5;r.coins+=5;ups.push(`${SKILLS[s]} is now Level ${lv(s)}. +5 coins!`)}else if(acc<.5&&lv(s)>1){save.lv[s]=lv(s)-1}}}
+  save.log.push({t:Date.now(),w:r.w.id,nm:r.w.name,ch:r.ch?1:0,n:r.n,first:r.first,stars,s:Object.fromEntries(Object.entries(r.res).map(([k,x])=>[k,[x.c,x.a,lv(k)]])),miss:r.miss.slice(0,10)});if(save.log.length>150)save.log=save.log.slice(-150);
+  const unlocked=BALLS.filter(b=>b[3]>save.coins-r.coins&&b[3]<=save.coins).map(b=>b[2]);
+  persist();
+  app.innerHTML=`<div class="card result"><h2 style="font-size:30px;color:#ff6b35">${stars===3?'Hat trick!':stars===2?'Great game!':'Full time!'}</h2><div class="stars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}">★</i>`).join('')}</div>
+  <p style="font-size:20px;font-weight:600;margin:4px 0">${r.first} of ${r.n} right on the first try</p><p style="margin:4px 0;font-weight:600">+${r.coins} coins</p>
+  ${ups.map(u=>`<div class="up">${u}</div>`).join('')}${unlocked.map(u=>`<div class="up">New ball unlocked: ${u}!</div>`).join('')}
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn hot" id="again">Play again</button><button class="btn" id="hm">Home</button></div></div>`;
+  $('#again').onclick=()=>startRun(r.id,r.ch);$('#hm').onclick=()=>curSubj?subject(curSubj):home();if(stars===3)confetti();
+}
+let pvTab='Math';
+function skillRuns(k){return save.log.filter(l=>l.s&&l.s[k]).map(l=>({t:l.t,c:l.s[k][0],a:l.s[k][1],lv:l.s[k][2]}))}
+const pct=(c,a)=>a?Math.round(c/a*100):0;
+function trend(runs){if(runs.length<2)return{i:'–',t:'Not enough runs yet'};const last=runs.slice(-3),f=pct(last[0].c,last[0].a),l=pct(last[last.length-1].c,last[last.length-1].a);
+  return l-f>=10?{i:'▲',t:'Improving'}:f-l>=10?{i:'▼',t:'Slipping'}:{i:'►',t:'Steady'}}
+function parent(){
+  const fmt=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const sk=Object.keys(SKILLS).filter(k=>CAT[k]&&CAT[k][0]===pvTab&&!k.startsWith('c_'));
+  const strands=TREE[pvTab].map(x=>x.name);
+  const info=k=>{const t=save.stat[k]||{a:0,c:0},runs=skillRuns(k);return{k,t,runs,tr:trend(runs),acc:pct(t.c,t.a)}};
+  const rows=strands.map(st=>`<tr><th colspan="5">${st}</th></tr>`+sk.filter(k=>CAT[k][1]===st).map(k=>{const x=info(k);
+    const h=x.runs.slice(-5).map(r=>pct(r.c,r.a)+'%').join(' → ')||'–';
+    return `<tr><td>${SKILLS[k]}</td><td class="lv" aria-label="Level ${lv(k)} of 3">${'●'.repeat(lv(k))}${'○'.repeat(3-lv(k))}</td><td>${x.runs.length?x.t.a:'–'}</td><td>${x.runs.length?x.acc+'%':'–'}</td><td title="${x.tr.t}">${x.tr.i}<br><small>${h}</small></td></tr>`}).join('')).join('');
+  const seen=sk.map(info).filter(x=>x.runs.length>=1);
+  const strong=seen.filter(x=>x.acc>=80).sort((a,b)=>b.acc-a.acc).slice(0,4),weak=seen.filter(x=>x.acc<70).sort((a,b)=>a.acc-b.acc).slice(0,4);
+  const list=a=>a.length?a.map(x=>`${SKILLS[x.k]} (${x.acc}%)`).join(', '):'None yet';
+  const miss=save.log.slice().reverse().flatMap(l=>(l.miss||[]).filter(m=>CAT[m.s]&&CAT[m.s][0]===pvTab).map(m=>({...m,t:l.t}))).slice(0,8);
+  const hist=save.log.slice().reverse().filter(l=>Object.keys(l.s||{}).some(k=>CAT[k]&&CAT[k][0]===pvTab)).slice(0,10);
+  app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:22px">Parent view</h2><span></span></div>
+  <div class="locker" style="margin-bottom:12px">${SUBJECTS.map(x=>`<button class="btn ${x===pvTab?'':'ghost'}" data-t="${x}" style="padding:10px 18px;font-size:16px">${x}</button>`).join('')}</div>
+  <div class="up"><b>Doing well:</b> ${list(strong)}<br><b>Needs practice:</b> ${list(weak)}</div>
+  <table><tr><th>Skill</th><th>Level</th><th>Tries</th><th>First-try</th><th>Last runs</th></tr>${rows}</table>
+  <p style="font-size:13px;opacity:.8;line-height:1.4">Level goes up at 80% first-try in a run and down below 50%. “Last runs” shows first-try % for the latest 5 runs of that skill, oldest first. ▲ improving, ► steady, ▼ slipping.</p>
+  <h3 style="font-size:18px;margin:18px 0 8px">Recent misses</h3>
+  ${miss.length?`<table><tr><th>Question</th><th>Chose</th><th>Answer</th></tr>${miss.map(m=>`<tr><td>${m.q.replace(/</g,'&lt;')}<br><small>${SKILLS[m.s]} · ${fmt(m.t)}</small></td><td>${m.got.replace(/</g,'&lt;')}</td><td>${m.ans.replace(/</g,'&lt;')}</td></tr>`).join('')}</table>`:'<p>No misses recorded yet.</p>'}
+  <h3 style="font-size:18px;margin:18px 0 8px">Recent runs</h3>
+  ${hist.length?`<table><tr><th>Date</th><th>Played</th><th>First-try</th></tr>${hist.map(l=>`<tr><td>${fmt(l.t)}</td><td>${l.ch?'⚡ ':''}${l.nm||'Earlier run'}</td><td>${l.first} of ${l.n||10}</td></tr>`).join('')}</table>`:'<p>No runs yet.</p>'}
+  <p style="font-size:13px;opacity:.8">Progress is saved in this browser on this device only.</p>
+  <div class="foot" style="gap:12px"><button class="btn ghost" id="mute">Sound: ${muted?'off':'on'}</button><button class="btn ghost" id="reset">Reset progress</button></div>`;
+  $('#bk').onclick=home;$('#mute').onclick=()=>{muted=!muted;parent()};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{pvTab=b.dataset.t;parent()});
+  let armed=false;$('#reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}save={coins:0,goals:0,ball:0,stars:{},lv:{},stat:{},log:[]};persist();home()};
+}
+window.claude?.hot?.snapshot?.(()=>({save}));
+const boot=d=>{if(d&&d.save)save=d.save;home()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
