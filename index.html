@@ -71,6 +71,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:.02e
 .skill{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--hot);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .prompt{font-size:clamp(20px,5vw,26px);font-weight:600;line-height:1.3;margin:8px 0 10px}
 .big{font-family:var(--display);font-size:clamp(34px,10vw,52px);text-align:center;margin:8px 0 14px;letter-spacing:.04em}
+.ps{display:block;font-weight:600;font-size:18px;line-height:1.5;background:#fffbe6;border-radius:12px;padding:10px 12px;text-align:left}
 .viz{display:block;margin:6px auto 12px;max-width:100%}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .choice{min-height:68px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font-size:clamp(20px,5.4vw,28px);font-weight:800;padding:8px 10px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,background .15s}
@@ -385,9 +386,11 @@ const TREE={
   {id:'s_frac',name:'Fractions',icon:'🍕',blurb:'Halves, thirds and fourths.',types:['share'],ch:['c_frac'],n:6},
   {id:'s_story',name:'Word problems',icon:'📖',blurb:'Story problems.',types:['story','storyx'],ch:['c_two'],n:8}],
  Reading:[
-  {id:'r_phon',name:'Phonics',icon:'🔤',blurb:'Silent e, word families and silly words.',types:['vce','rhyme','nonsense'],ch:['c_syl','c_igh']},
+  {id:'r_phon',name:'Phonics',icon:'🔤',blurb:'Silent e, word families and silly words.',types:['vce','rhyme','nonsense','vteam','softcg'],ch:['c_syl','c_igh']},
   {id:'r_end',name:'Word endings',icon:'✏️',blurb:'Adding -ed and -ing.',types:['ending'],ch:['c_endy'],n:6},
   {id:'r_heart',name:'Heart words',icon:'❤️',blurb:'Words we just have to know.',types:['sight'],ch:['c_heart'],n:6},
+  {id:'r_read',name:'Read and answer',icon:'📖',blurb:'Short stories and facts.',types:['passage'],ch:['c_passage'],n:6},
+  {id:'r_text',name:'Text features',icon:'🔎',blurb:'Titles, headings and facts.',types:['textfeat'],ch:['c_tfmix'],n:6},
   {id:'r_sent',name:'Sentences',icon:'💬',blurb:'Fill in the sentence.',types:['cloze'],ch:['c_conj'],n:8}]};
 const SUBJ_ICON={Math:'🧮',Reading:'📚'};
 const CAT={};for(const sj in TREE)for(const sk of TREE[sj]){sk.types.forEach(t=>CAT[t]=[sj,sk.name]);sk.ch.forEach(t=>CAT[t]=CAT[t]||[sj,sk.name])}
@@ -504,6 +507,7 @@ GEN.tool=function(L){
   const sys=pick([['inches','feet','miles'],['centimeters','meters','kilometers']]),I=pick([[0,'pencil'],[0,'crayon'],[1,'hallway'],[1,'classroom wall'],[2,'road to school'],[2,'trip to the next town']]),ans=sys[I[0]];
   return{prompt:`Which unit is best to measure the length of a <b>${I[1]}</b>?`,answer:ans,choices:shuffle(sys),text:true,cols:1,hint:I[0]===0?'Small things use the smallest unit.':I[0]===1?'Medium things use the middle unit.':'Very long trips use the biggest unit.'}};
 CH.c_nlmix=GEN.c_nlmix=()=>pick([()=>GEN.nlread(3),()=>GEN.nlfill(3),()=>GEN.nlwhich(3),()=>GEN.ba(3),()=>GEN.skipx(3)])();Object.assign(SKILLS,{c_nlmix:'Challenge'});
+CH.c_passage=GEN.c_passage=()=>GEN.passage(3);CH.c_tfmix=GEN.c_tfmix=()=>GEN.textfeat(3);Object.assign(SKILLS,{c_passage:'Challenge',c_tfmix:'Challenge'});
 CH.c_unitmix=GEN.c_unitmix=()=>pick([()=>GEN.mstory(3),()=>GEN.path(3),()=>GEN.unit(3),()=>GEN.tiles(3),()=>GEN.unitwhich(3)])();
 Object.assign(SKILLS,{tiles:'Measuring with tiles',cmpunit:'Which unit is smaller?',tool:'Measuring tools',c_unitmix:'Challenge'});
 
@@ -636,6 +640,49 @@ GEN.tally=function(L){const n=rnd(L===1?3:6,L===1?14:L===2?24:34);
   const m=rnd(3,n-1),n2=pick(['Red','Blue','Green']),o2=pick(['Dogs','Cats']);return{prompt:`Tally for <b>${o2}</b>:  how many <b>more</b> than ${m}?`,visual:tallySVG(n),answer:n-m,choices:opts(n-m,[n+m,n-m+1,n-m-1,m,n].filter(x=>x>0)),hint:`Count the tally: ${n}. Then ${n} − ${m} = ${n-m}.`}};
 Object.assign(SKILLS,{storyx:'Story problems',timelater:'Time later',timeword:'Time in words',coinmake:'Make an amount',change5:'Making change',tally:'Tally marks'});
 
+/* ---------- v9h: reading passages, text features, vowel teams, soft c/g ---------- */
+/* [level, passage, question, answer, [wrongs], hint]  (all original, ~2nd grade) */
+const PASS=[
+ [1,'Tom has a red kite. The wind is strong today. Tom runs fast and the kite goes up, up, up.','What does Tom have?','a red kite',['a blue ball','a big dog','a toy boat'],'Look at the first sentence.'],
+ [1,'Tom has a red kite. The wind is strong today. Tom runs fast and the kite goes up, up, up.','Why does the kite go up?','Tom runs and the wind is strong',['It is raining','Tom is sleeping','The kite is heavy'],'The wind and running lift the kite.'],
+ [1,'Lily plants a seed in a pot. She gives it water and puts it by the window. Soon a green shoot pops out.','Where does Lily put the pot?','by the window',['under the bed','in the car','on the roof'],'Read the second sentence.'],
+ [1,'Lily plants a seed in a pot. She gives it water and puts it by the window. Soon a green shoot pops out.','What comes out of the seed?','a green shoot',['a red ball','a small fish','a blue egg'],'The last sentence tells you.'],
+ [1,'Our class has a pet fish named Bubbles. Each day, a helper feeds Bubbles a pinch of food. Today it is my turn.','Who feeds Bubbles?','a helper each day',['nobody','only the teacher at night','the fish feeds itself'],'Read the second sentence.'],
+ [2,'Frogs start life as tiny eggs in water. The eggs hatch into tadpoles that swim with tails. Later the tadpoles grow legs and lose their tails. Then they are frogs.','What comes right after the egg?','a tadpole',['a frog','a fish','a bird'],'Find the order in the passage.'],
+ [2,'Frogs start life as tiny eggs in water. The eggs hatch into tadpoles that swim with tails. Later the tadpoles grow legs and lose their tails. Then they are frogs.','What is the passage mostly about?','how a frog grows',['what frogs eat','where frogs sleep','why frogs jump high'],'The main idea is what the whole passage is about.'],
+ [2,'On Saturday, Omar and his dad washed the car. Omar used a big sponge. The water was cold, so Omar giggled when it splashed him. At the end, the car was shiny.','Why did Omar giggle?','the cold water splashed him',['the car was dirty','his dad told a joke','the sponge was big'],'Look for the reason in the third sentence.'],
+ [2,'On Saturday, Omar and his dad washed the car. Omar used a big sponge. The water was cold, so Omar giggled when it splashed him. At the end, the car was shiny.','How was the car at the end?','shiny',['muddy','broken','red only'],'The last sentence tells you.'],
+ [2,'Bees visit flowers to drink sweet nectar. Pollen sticks to their legs. When a bee flies to the next flower, some pollen falls off. This helps plants make seeds.','How do bees help plants?','They carry pollen from flower to flower.',['They water the plants.','They eat the leaves.','They dig the soil.'],'Pollen falls off at the next flower.'],
+ [3,'Mia wanted to ride her bike to the park, but the tire was flat. She frowned, then pulled out her pump. She worked hard until the tire was full. At last she zoomed off with a big smile.','How did Mia feel at the start?','upset',['sleepy','proud','silly'],'She frowned when she saw the flat tire.'],
+ [3,'Mia wanted to ride her bike to the park, but the tire was flat. She frowned, then pulled out her pump. She worked hard until the tire was full. At last she zoomed off with a big smile.','What can we tell about Mia?','She does not give up.',['She hates the park.','She is afraid of bikes.','She likes flat tires.'],'She fixed the problem herself.'],
+ [3,'A desert is a very dry place. It gets little rain, so few plants grow there. The cactus stores water in its thick stem. That is why it can live through long dry times.','Why can a cactus live in the desert?','It stores water in its stem.',['It drinks sand.','It grows in the rain.','It hides underground.'],'The stem holds water.'],
+ [3,'A desert is a very dry place. It gets little rain, so few plants grow there. The cactus stores water in its thick stem. That is why it can live through long dry times.','What does "dry" mean in this passage?','with very little water',['full of snow','cold and wet','very noisy'],'The passage says it gets little rain.'],
+ [3,'Dad said, "Pack your bag for the beach." Ana took a towel, sunscreen and a hat. She left her snow boots at home.','Why did Ana leave her snow boots at home?','The beach is warm and sandy.',['She lost them.','They were too small.','She wanted new boots.'],'Think about what the beach is like.']];
+GEN.passage=function(L){const pool=PASS.filter(x=>L===1?x[0]<=2:L===2?true:x[0]>=2),it=pick(pool.length?pool:PASS);
+  return{prompt:`<span class="ps">${it[1]}</span><br><br>${it[2]}`,answer:it[3],choices:shuffle([it[3],...it[4]]),text:true,cols:1,hint:it[5],small:true,say:it[1]+' '+it[2]}};
+const TFQ=[
+ [1,'What does a <b>title</b> tell you?','what the text is about',['who wrote the last page','how many words there are','what color the book is'],'The title names the topic.'],
+ [1,'A <b>picture</b> in a book helps you…','see what the words describe',['skip the story','find the page number','count the pages'],'Pictures show what the words say.'],
+ [1,'A <b>caption</b> is words under a picture that…','tell about the picture',['tell the book\'s price','name the author','list the pages'],'Captions explain pictures.'],
+ [2,'A <b>heading</b> in a book tells you…','what a part is about',['who the author is','when the book was made','where to buy it'],'Headings label each section.'],
+ [2,'Words in <b>bold</b> are usually…','important words to know',['mistakes','the author\'s name','page numbers'],'Bold words are key words.'],
+ [2,'Where would you look to find a word\'s meaning?','a glossary',['the title page','a map','the cover'],'A glossary tells what words mean.'],
+ [2,'Where do you look to find which page a topic is on?','the table of contents',['the glossary','a caption','the cover picture'],'The table of contents lists topics and pages.'],
+ [3,'A <b>diagram</b> with labels helps you…','see the parts of something',['hear the story','skip the facts','find the author'],'Labels name each part.'],
+ [3,'Which is a <b>fact</b>?','Water freezes at 32°F.',['Winter is the best season.','Snow is the prettiest.','Ice is boring.'],'A fact can be checked and proven.'],
+ [3,'Which is an <b>opinion</b>?','Pizza is the tastiest food.',['A triangle has 3 sides.','Dogs have four legs.','A week has 7 days.'],'An opinion tells what someone thinks.']];
+GEN.textfeat=function(L){const pool=TFQ.filter(x=>x[0]<=L+1),it=pick(pool);
+  return{prompt:it[1],answer:it[2],choices:shuffle([it[2],...it[3]]),text:true,cols:1,hint:it[4],say:it[1].replace(/<[^>]+>/g,'')}};
+const VT=[['ai','rain','train','pail','mail','snail','chain'],['ay','play','day','stay','tray','gray','clay'],['ee','tree','feet','green','sleep','sheep','queen'],['ea','beach','leaf','team','dream','peach','teach'],['oa','boat','coat','road','toast','goat','soap'],['ow','snow','grow','slow','yellow','window','pillow'],['oo','moon','spoon','food','broom','pool','tooth']];
+GEN.vteam=function(L){const g=pick(VT.slice(0,L===1?4:VT.length)),ans=pick(g.slice(1)),others=shuffle(VT.filter(x=>x!==g)).slice(0,3).map(x=>pick(x.slice(1)));
+  if(L===1){const w=pick(g.slice(1)),ot=pick(VT.filter(x=>x!==g).flat().filter(x=>x.length>2&&!x.includes(g[0])));return{prompt:`Which pair of letters makes the vowel sound in <b>${w}</b>?`,answer:g[0],choices:shuffle([g[0],...shuffle(VT.map(x=>x[0]).filter(x=>x!==g[0])).slice(0,3)]),text:true,cols:2,hint:`${w} has the vowel team ${g[0]}.`,say:w}}
+  return{prompt:`Which word has the vowel team <b>${g[0]}</b>?`,answer:ans,choices:shuffle([ans,...others.filter(x=>!x.includes(g[0]))].slice(0,4).concat([]).filter((v,i,a)=>a.indexOf(v)===i)),text:true,cols:2,hint:`Look for the letters ${g[0]} together, like ${g[1]}.`,say:ans}};
+const SOFT=[['c','city','cent','face','race','pencil','mice','circle','dance'],['g','gem','giant','page','cage','giraffe','gentle','stage','ginger']],HARD=['cat','cup','cot','candy','cow','game','gift','goat','girl','gum','goose','garden'];
+GEN.softcg=function(L){const k=pick(SOFT),t=k[0],soft=pick(k.slice(1)),hard=shuffle(HARD.filter(w=>w[0]===t||(t==='c'&&w[0]==='c')||(t==='g'&&w[0]==='g'))).slice(0,3);
+  if(hard.length<3)return GEN.softcg(L);
+  return{prompt:`Which word has the <b>soft ${t}</b>?  (${t==='c'?'like s':'like j'})`,answer:soft,choices:shuffle([soft,...hard]),text:true,cols:2,hint:`${t} is soft before e, i or y. Say ${soft}: ${t==='c'?'/s/':'/j/'}.`,say:soft}};
+Object.assign(SKILLS,{passage:'Read and answer',textfeat:'Text features',vteam:'Vowel teams',softcg:'Soft c and g'});
+
 /* ---------- v5: Science ---------- */
 function mcq(bank,L,hintDefault){const pool=bank.filter(x=>L===1?x[0]<=2:(x[0]<=L&&x[0]>=L-1));const it=pick(pool.length?pool:bank);const [,q,a,w,h]=it;
   const ch=shuffle([a,...shuffle(w).slice(0,3)]);const sm=(typeof SCENE_MAP!=='undefined')&&SCENE_MAP.find(m=>q.toLowerCase().includes(m[0].toLowerCase()));return{prompt:q,answer:a,choices:ch,hint:h||hintDefault,text:true,visual:sm?sceneSVG(sm[1]):'',cols:ch.some(c=>String(c).length>14)?1:2}}
@@ -728,7 +775,35 @@ const SCIC={
   [4,'Which rock would break down fastest in a river?','soft sandstone',['hard granite','a steel bar','solid marble'],'Soft rocks erode faster.'],
   [4,'Clouds form when water vapor…','cools and condenses',['gets hot','falls as snow','freezes the sun'],'Cooling vapor turns to tiny droplets.']]
 };
-const SCI_SK=[['force','s_force','Force and motion','🏃','Pushes, pulls and motion.'],['sound','s_sound','Sound','🔊','Vibrations, pitch and volume.'],['matter','s_matter','Matter','🧊','Solids, liquids and gases.'],['life','s_life','Living things','🌱','Plants, animals and life cycles.'],['earth','s_earth','Earth and sky','🌦️','Weather, Sun, Moon and soil.']];
+/* v9g Weather bank (original questions) */
+SCI.weather=[
+ [1,'What tool tells how hot or cold the air is?','a thermometer',['a rain gauge','a wind vane','a ruler'],'A thermometer measures temperature.'],
+ [1,'What tool measures how much rain fell?','a rain gauge',['a thermometer','a clock','a scale'],'A rain gauge catches rain so you can measure it.'],
+ [1,'What tool shows which way the wind blows?','a wind vane',['a rain gauge','a thermometer','a magnet'],'A wind vane points into the wind.'],
+ [1,'Which weather brings water from the sky?','rain',['wind','sunshine','fog'],'Rain is water falling from clouds.'],
+ [1,'What do we call moving air?','wind',['rain','snow','heat'],'Wind is air that moves.'],
+ [1,'Which season has the longest, hottest days?','summer',['winter','fall','none of them'],'Summer is the warmest season.'],
+ [1,'Which clothes fit a cold, snowy day?','a coat and gloves',['shorts','a swimsuit','sandals'],'Dress warm when it is cold.'],
+ [2,'Which weather is the safest to play outside in?','sunny and calm',['a thunderstorm','lightning','a tornado'],'Go inside when there is thunder or lightning.'],
+ [2,'What happens to water when the Sun heats it up?','it turns into a gas and rises',['it turns into a rock','it disappears forever','it gets heavier'],'Heat makes water evaporate into the air.'],
+ [2,'What are clouds made of?','tiny drops of water',['smoke','cotton','dust only'],'Clouds are many tiny water drops.'],
+ [2,'Which cloud is thin and wispy and high in the sky?','a cirrus cloud',['a storm cloud','a fog cloud','a rain puddle'],'Cirrus clouds look like feathers.'],
+ [2,'What is a pattern of weather in the fall?','leaves change color and days get cooler',['snow every day','very hot days','flowers bloom'],'Fall brings cooler days.'],
+ [2,'Which season often has new flowers and rain showers?','spring',['winter','summer','fall'],'Spring is rainy and plants start to grow.'],
+ [2,'A wind vane points north. The wind is blowing from…','the north',['the south','nowhere','the sky'],'A wind vane points to where the wind comes from.'],
+ [3,'Which tells the weather TODAY, not the climate?','It rained this morning.',['Deserts get little rain.','Winters here are mild.','It is usually hot in July.'],'Weather is what happens today; climate is the usual pattern.'],
+ [3,'In the water cycle, what happens when water vapor cools in the sky?','it forms clouds (condensation)',['it freezes the Sun','it becomes soil','it turns into wind'],'Cooling vapor condenses into tiny drops that make clouds.'],
+ [3,'What do we call water falling as rain, snow, sleet or hail?','precipitation',['evaporation','condensation','a thermometer'],'Precipitation is any water falling from clouds.'],
+ [3,'Why is it good to check the forecast?','to plan what to wear and do',['to make it rain','to stop the wind','to change the season'],'A forecast tells what weather is coming.'],
+ [3,'A thermometer reads 90°F. Which is the best day for that?','a day for the pool',['a day for sledding','a day for a snowman','a day to wear a big coat'],'90°F is very hot.'],
+ [3,'Heavy rain for many days could cause…','a flood',['a drought','a new season','a desert'],'Too much rain can fill rivers and cause a flood.']];
+SCIC.weather=[
+ [4,'Which tool would a weather reporter use to measure rain?','a rain gauge',['a wind vane','a thermometer','a ruler'],'A rain gauge measures rainfall.'],
+ [4,'Water vapor in the air cools and makes clouds. This is called…','condensation',['evaporation','precipitation','freezing'],'Condensation makes clouds.'],
+ [4,'Which is a long-term pattern of weather in a place?','climate',['today\'s forecast','a flood','a snowflake'],'Climate is the usual weather over many years.'],
+ [4,'A thermometer shows the temperature dropping from 70°F to 30°F. What likely happened?','a cold front came',['the Sun got closer','summer started','a rain gauge broke'],'A cold front brings cooler air.'],
+ [4,'Why do we see fog in the morning?','cool air makes water vapor form tiny drops near the ground',['the Sun makes smoke','clouds fall down as rocks','wind makes sand'],'Fog is a cloud near the ground.']];
+const SCI_SK=[['force','s_force','Force and motion','🏃','Pushes, pulls and motion.'],['sound','s_sound','Sound','🔊','Vibrations, pitch and volume.'],['matter','s_matter','Matter','🧊','Solids, liquids and gases.'],['life','s_life','Living things','🌱','Plants, animals and life cycles.'],['earth','s_earth','Earth and sky','🌦️','Sun, Moon, Earth and soil.'],['weather','s_weather','Weather','⛅','Tools, clouds and seasons.']];
 SCI_SK.forEach(([k,id,name])=>{GEN['sci_'+k]=L=>mcq(SCI[k],L,'Think about what you learned in class.');SKILLS['sci_'+k]=name;GEN['c_sci_'+k]=()=>mcq(SCIC[k].concat(SCI[k].filter(x=>x[0]===3)),4,'Think it through.');SKILLS['c_sci_'+k]='Challenge'});
 TREE.Science=SCI_SK.map(([k,id,name,icon,blurb])=>({id,name,icon,blurb,types:['sci_'+k],ch:['c_sci_'+k],n:8}));
 SUBJECTS.push('Science');SUBJ_ICON.Science='🔬';
@@ -1063,7 +1138,7 @@ function answer(btn){
       m.className='msg bad';m.textContent=`The answer is ${it.cents?it.answer+'¢':it.answer}. ${it.hint}`;
       document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
       setTimeout(()=>{document.querySelectorAll('.cell')[r.i].classList.add('done');setBall(r.i+1,'hop');r.i++;setTimeout(nextQ,700)},2600);
-    }else{const w=it.why&&it.why[String(val)];m.className='msg bad';m.textContent=w||(r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint)}
+    }else{const w=it.why&&it.why[String(val)];if(w&&/unit/i.test(w)){save.slips=(save.slips||0)+1;persist()}m.className='msg bad';m.textContent=w||(r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint)}
   }
 }
 /* ---------- finales (v8): a random mystery bonus round, never a loss ---------- */
@@ -1180,7 +1255,7 @@ function parent(){
   const hist=save.log.slice().reverse().filter(l=>Object.keys(l.s||{}).some(k=>CAT[k]&&CAT[k][0]===pvTab)).slice(0,10);
   app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:22px">Parent view</h2><span></span></div>
   <div class="locker" style="margin-bottom:12px">${SUBJECTS.map(x=>`<button class="btn ${x===pvTab?'':'ghost'}" data-t="${x}" style="padding:10px 18px;font-size:16px">${x}</button>`).join('')}</div>
-  <div class="up"><b>Doing well:</b> ${list(strong)}<br><b>Needs practice:</b> ${list(weak)}</div>
+  <div class="up"><b>Doing well:</b> ${list(strong)}<br><b>Needs practice:</b> ${list(weak)}${save.slips?`<br><b>Unit slips:</b> ${save.slips} time${save.slips>1?'s':''} the number was right but the unit (in or cm) was wrong. Say: look at the word on the ruler.`:''}</div>
   <table><tr><th>Skill</th><th>Level</th><th>Tries</th><th>First-try</th><th>Last runs</th></tr>${rows}</table>
   <p style="font-size:13px;opacity:.8;line-height:1.4">Level goes up at 80% first-try in a run and down below 50%. “Last runs” shows first-try % for the latest 5 runs of that skill, oldest first. ▲ improving, ► steady, ▼ slipping.</p>
   <h3 style="font-size:18px;margin:18px 0 8px">Recent misses</h3>
