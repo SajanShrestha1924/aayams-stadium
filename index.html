@@ -379,7 +379,7 @@ const TREE={
   {id:'s_cmp',name:'Comparing numbers',icon:'⚖️',blurb:'Bigger, smaller and in order.',types:['cmp','order'],ch:['c_cmpx','c_pv4']},
   {id:'s_money',name:'Money',icon:'🪙',blurb:'Counting coins.',types:['coins'],ch:['c_change','c_dollar'],n:6},
   {id:'s_time',name:'Time',icon:'⏰',blurb:'Reading the clock.',types:['clock'],ch:['c_elapsed'],n:6},
-  {id:'s_meas',name:'Measurement',icon:'📏',blurb:'Inches and centimeters.',types:['ruler','cm'],ch:['c_len'],n:8},
+  {id:'s_meas',name:'Measurement',icon:'📏',blurb:'Inches and centimeters.',types:['ruler','cm','unit','unitwhich','mstory','path'],ch:['c_len']},
   {id:'s_data',name:'Data and graphs',icon:'📊',blurb:'Reading bar and picture graphs.',types:['graph','picto'],ch:['c_tally']},
   {id:'s_frac',name:'Fractions',icon:'🍕',blurb:'Halves, thirds and fourths.',types:['share'],ch:['c_frac'],n:6},
   {id:'s_story',name:'Word problems',icon:'📖',blurb:'Story problems.',types:['story'],ch:['c_two'],n:8}],
@@ -394,6 +394,76 @@ const SKILL_BY_ID={};for(const sj in TREE)TREE[sj].forEach(s=>{s.subject=sj;SKIL
 function runSpec(id,ch){
   if(id.startsWith('mix_')){const sj=id.slice(4),types=TREE[sj].flatMap(s=>s.types);return{key:id,name:'Mix it up: '+sj,types,n:10}}
   const s=SKILL_BY_ID[id];return ch?{key:'ch_'+id,name:s.name+' Challenge',types:s.ch,n:8}:{key:id,name:s.name,types:s.types,n:s.n||10}}
+
+/* ---------- v9a: measurement units (unit, unitwhich, mstory, path) ---------- */
+/* From Aayam's measurement test: the number was right but the unit (in vs cm) was wrong. */
+const MU={in:{n:'inches',s:'in',lab:'INCH'},cm:{n:'centimeters',s:'cm',lab:'CM'}};
+/* ruler body (tick marks, numbers, unit word). L1: unit word is a bright badge, L2: bold, L3: small print like the worksheet. */
+function rulerG(u,N,L){const sc=330/N,x=i=>25+i*sc,o=MU[u];let g=`<rect x="12" y="0" width="356" height="44" rx="4" fill="#f0d9a0" stroke="#0b1a2b" stroke-width="2"/>`;
+  for(let i=0;i<=N;i++)g+=`<line x1="${x(i)}" y1="0" x2="${x(i)}" y2="12" stroke="#0b1a2b" stroke-width="2"/><text x="${x(i)}" y="28" text-anchor="middle">${i}</text>`;
+  if(L===1)g+=`<rect x="${u==='in'?306:316}" y="30" width="${u==='in'?50:40}" height="14" rx="4" fill="#ffd23f" stroke="#0b1a2b" stroke-width="1.5"/><text x="${u==='in'?331:336}" y="41" text-anchor="middle" style="font-weight:800;font-size:12px">${o.lab}</text>`;
+  else if(L===2)g+=`<text x="356" y="41" text-anchor="end" style="font-weight:800;font-size:12px">${o.lab}</text>`;
+  else g+=`<text x="356" y="41" text-anchor="end" style="font-weight:400;font-size:9px;fill:#4b5a6b">${o.lab.toLowerCase()}</text>`;
+  return g}
+/* an object that spans x0..x1 (tip at x1) */
+function objG(kind,x0,x1,y,h){const w=x1-x0,S='stroke="#0b1a2b" stroke-width="2"';y=y||22;h=h||26;
+  if(kind==='pencil')return `<rect x="${x0}" y="${y}" width="12" height="${h}" fill="#f4a6b8" ${S}/><rect x="${x0+12}" y="${y}" width="${Math.max(4,w-26)}" height="${h}" fill="#ffd23f" ${S}/><polygon points="${x1-14},${y} ${x1},${y+h/2} ${x1-14},${y+h}" fill="#f2c79b" ${S}/>`;
+  if(kind==='crayon')return `<rect x="${x0}" y="${y}" width="${Math.max(4,w-12)}" height="${h}" fill="#d7263d" ${S}/><rect x="${x0+(w-12)*.35}" y="${y}" width="${(w-12)*.3}" height="${h}" fill="#fff" ${S}/><polygon points="${x1-12},${y} ${x1},${y+h/2} ${x1-12},${y+h}" fill="#d7263d" ${S}/>`;
+  if(kind==='marker')return `<rect x="${x0}" y="${y}" width="${Math.max(4,w)}" height="${h}" rx="3" fill="#2f80ed" ${S}/><rect x="${x0}" y="${y}" width="14" height="${h}" fill="#0b1a2b" ${S}/><rect x="${x1-8}" y="${y+6}" width="8" height="${h-12}" fill="#fff" ${S}/>`;
+  if(kind==='eraser')return `<rect x="${x0}" y="${y}" width="${Math.max(4,w)}" height="${h}" rx="7" fill="#f4a6b8" ${S}/><rect x="${x0+w*.55}" y="${y}" width="${w*.45}" height="${h}" rx="7" fill="#8aa0b4" ${S}/>`;
+  return `<polygon points="${x0},${y} ${x1},${y} ${x1-6},${y+h/2} ${x1},${y+h} ${x0},${y+h} ${x0+6},${y+h/2}" fill="#ff7a3d" ${S}/>`}   /* ribbon */
+/* one object on one ruler starting at s, ending at e. guides: 0 none, 1 start, 2 both */
+function measSVG(u,N,L,kind,s,e,guides){const sc=330/N,x=i=>25+i*sc;
+  const gd=(i)=>`<line x1="${x(i)}" y1="12" x2="${x(i)}" y2="58" stroke="#d7263d" stroke-dasharray="3 3" stroke-width="2"/>`;
+  return `<svg class="viz gv" viewBox="0 0 380 112" width="380" role="img" aria-label="A ${kind} on a ruler">${objG(kind,x(s),x(e),22,26)}${guides>=1?gd(s):''}${guides>=2?gd(e):''}<g transform="translate(0,58)">${rulerG(u,N,L)}</g></svg>`}
+/* four choices: the answer, the same number with the other unit (the slip we are training), and near misses */
+function mch(ans,u,cands,note){const o=MU[u],v=MU[u==='cm'?'in':'cm'],a=`${ans} ${o.s}`,foil=`${ans} ${v.s}`,out=[a,foil],seen=new Set(out);
+  for(const c of shuffle(cands)){if(c>0&&c!==ans){const k=`${c} ${o.s}`;if(!seen.has(k)){seen.add(k);out.push(k);if(out.length===4)break}}}
+  for(let t=1;out.length<4;t++){const c=ans+t,k=`${c} ${o.s}`;if(c>0&&!seen.has(k)){seen.add(k);out.push(k)}}
+  return{choices:shuffle(out),answer:a,why:{[foil]:note||`Right number! Now check the unit. It is ${o.n}, so write ${o.s}.`}}}
+
+GEN.unit=function(L){const u=pick(['in','cm']),o=MU[u],N=L===1?(u==='in'?6:10):(u==='in'?12:15);
+  const s=L===3?rnd(1,u==='in'?4:5):0,len=rnd(2,Math.min(N-s,L===1?(u==='in'?6:9):(u==='in'?9:13))),e=s+len,kind=pick(['pencil','crayon','marker','eraser','ribbon']);
+  const m=mch(len,u,[len+1,len-1,len+2,e,s>0?len-2:len+3],`Right number! Now check the unit. The word on the ruler says ${o.lab}.`);
+  if(s>0)m.why[`${e} ${o.s}`]=`It does not start at 0. Count the jumps from where it starts: ${e} − ${s}.`;
+  return{prompt:`How long is the ${kind}?`,visual:measSVG(u,N,L,kind,s,e,L===1?2:L===2?1:0),answer:m.answer,choices:m.choices,why:m.why,text:true,
+    hint:(s>0?`It starts at ${s}, not 0. Count the jumps: ${e} − ${s} = ${len}. `:`Line up the left end with 0 and read the other end: ${len}. `)+`The ruler says ${o.lab}, so write ${len} ${o.s}.`}};
+
+GEN.unitwhich=function(L){const u=pick(['in','cm']),o=MU[u];
+  if(L===1){const N=u==='in'?6:10,len=rnd(2,u==='in'?6:9),kind=pick(['pencil','crayon','marker','eraser','ribbon']);
+    return{prompt:'Which <b>unit</b> does this ruler use?',visual:measSVG(u,N,1,kind,0,len,0),answer:o.n,choices:shuffle(['inches','centimeters']),text:true,cols:2,hint:`Read the word on the ruler. It says ${o.lab}, so it measures in ${o.n}.`}}
+  if(L===2){const want=pick(['in','cm']),ord=Math.random()<.5?['in','cm']:['cm','in'],Ni=pick([6,12]),Nc=pick([10,15]),g=ord.map((uu,i)=>`<g transform="translate(0,${22+i*72})">${rulerG(uu,uu==='in'?Ni:Nc,2)}</g><text x="14" y="${16+i*72}" style="font-weight:800;font-size:16px;fill:#d7263d">${'AB'[i]}</text>`).join('');
+    return{prompt:pick([`Which ruler measures in <b>${MU[want].n}</b>?`,`Which ruler is for <b>${MU[want].n}</b>?`]),visual:`<svg class="viz gv" viewBox="0 0 380 150" width="380" role="img" aria-label="Two rulers, A and B">${g}</svg>`,answer:'AB'[ord.indexOf(want)],choices:['A','B'],cols:2,hint:`The word on the ruler tells the unit. ${MU[want].lab} means ${MU[want].n}.`}}
+  const who=pick(['Maya','Leo','Zoe','Sam']),n=rnd(3,u==='in'?11:14),ans=`${n} ${o.s}`,other=u==='in'?'cm':'in';
+  return{prompt:`${who} used the ruler that says <b>${o.lab}</b>. ${who} read <b>${n}</b>. How should ${who} write the length?`,answer:ans,choices:shuffle([ans,`${n} ${other}`,`${n}`,`${n} feet`]),text:true,cols:2,
+    why:{[String(n)]:`Good number! Always add the unit. The ruler says ${o.lab}.`,[`${n} ${other}`]:`Right number! Check the word on the ruler. It says ${o.lab}.`},hint:`Always write the unit. ${o.lab} means ${o.n}, so write ${ans}.`}};
+
+GEN.mstory=function(L){const u=pick(['cm','in']),o=MU[u],N=u==='in'?12:15,named=L===1||Math.random()<.5,who=pick(['Anna','Connor','Julie','Owen','Zoe','Leo']);
+  const kind=pick(['ribbon','crayon','marker']),noun=kind+'s',nm=named?` ${o.n}`:'',note=`Right number! Now check the unit. The ruler says ${o.lab}.`;
+  const vis=(len)=>measSVG(u,N,L,kind,0,len,L===1?2:L===2?1:0);let len,ans,q,hint,cands;
+  if(L===1){len=rnd(6,u==='in'?10:13);if(Math.random()<.5){const k=rnd(2,4);ans=len-k;cands=[len,len+k,ans+1,ans-1];
+      q=`${who} cuts <b>${k}</b> ${o.n} off the ${kind} shown. How many ${o.n} are left?`;hint=`Cut off means take away: ${len} − ${k} = ${ans}.`}
+    else{const T=len+rnd(3,9);ans=T-len;cands=[T,len,T+len,ans+1,ans-1];q=`${who} has the ${kind} shown. ${who} needs <b>${T}</b> ${o.n}. How many more ${o.n} does ${who} need?`;hint=`How many more? ${T} − ${len} = ${ans}.`}}
+  else if(L===2){const n=rnd(2,4);len=rnd(2,u==='in'?5:6);ans=n*len;cands=[len+n,ans+n,ans+len,ans-len,len*2];
+    q=named?`${who} has <b>${n}</b> ${noun} the same length. One is shown. How many ${o.n} long are all ${n} ${noun}?`:`${who} has <b>${n}</b> ${noun} the same length. One is shown. What is the total length of ${who}'s ${n} ${noun}?`;hint=`One is ${len}. Add ${n} of them: ${Array(n).fill(len).join(' + ')} = ${ans}.`}
+  else{const n=rnd(2,4);len=rnd(2,u==='in'?4:5);const tot=n*len;
+    if(Math.random()<.5){const k=rnd(2,Math.min(6,tot-1));ans=tot-k;cands=[tot,k,len,ans+1,ans-1,tot+k];q=`${who} has <b>${n}</b> ${noun} the same length. One is shown. ${who} cuts <b>${k}</b>${nm} off the total. How much is left?`;hint=`All ${n}: ${tot}. Cut off ${k}: ${tot} − ${k} = ${ans}.`}
+    else{const T=tot+rnd(2,8);ans=T-tot;cands=[T,tot,len,ans+1,ans-1,T+tot];q=`${who} has <b>${n}</b> ${noun} the same length. One is shown. ${who} needs <b>${T}</b>${nm} in all. How many more?`;hint=`All ${n}: ${tot}. Need ${T}: ${T} − ${tot} = ${ans}.`}}
+  const m=mch(ans,u,cands,note);return{prompt:q,visual:vis(len),answer:m.answer,choices:m.choices,why:m.why,text:true,hint:hint+` The ruler says ${o.lab}, so write ${ans} ${o.s}.`}};
+
+GEN.path=function(L){const u=pick(['cm','in']),o=MU[u],nseg=L===1?2:3,segs=[];for(let i=0;i<nseg;i++)segs.push(rnd(2,L===1?9:8));
+  const tot=segs.reduce((a,b)=>a+b,0),dir=[[1,0],[0,-1],[1,0]];let hs=0,vs=0;segs.forEach((v,i)=>{if(dir[i][0])hs+=v;else vs+=v});
+  const sc=Math.min(34,290/hs,86/Math.max(vs,1)),H=vs*sc+(L===3?118:70),y0=vs*sc+34;let x=40,y=y0,pts=[[x,y]],lab='';
+  segs.forEach((v,i)=>{const nx=x+dir[i][0]*v*sc,ny=y+dir[i][1]*v*sc;pts.push([nx,ny]);const mx=(x+nx)/2,my=(y+ny)/2;
+    lab+=dir[i][0]?`<text x="${mx}" y="${i===0?my+16:my-8}" text-anchor="middle">${v} ${o.s}</text>`:`<text x="${mx+8}" y="${my+4}">${v} ${o.s}</text>`;x=nx;y=ny});
+  let q,ans,hint,cands,extra='';
+  if(L<3){ans=tot;cands=[segs[0]+segs[1],tot+1,tot-1,Math.max(...segs),tot+2];q=`Ann the snail walks along the path. How long is the whole path?`;hint=`Add the parts: ${segs.join(' + ')} = ${tot}.`}
+  else{const st=tot-rnd(1,5);ans=tot-st;cands=[tot,st,tot+st,ans+1,ans-1];extra=`<line x1="40" y1="${H-26}" x2="300" y2="${H-26}" stroke="#0b1a2b" stroke-width="3"/><text x="170" y="${H-8}" text-anchor="middle">Charlie: ${st} ${o.s}</text>`;
+    q=`Ann's bent path and Charlie's straight path are shown. How much <b>longer</b> is Ann's path?`;hint=`Ann's whole path: ${segs.join(' + ')} = ${tot}. Charlie's is ${st}. Longer by ${tot} − ${st} = ${ans}.`}
+  const svg=`<svg class="viz gv" viewBox="0 0 380 ${H}" width="380" role="img" aria-label="A snail path"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0b1a2b" stroke-width="3" stroke-linejoin="round"/><text x="12" y="${y0+6}" style="font-size:22px">🐌</text>${lab}${extra}<text x="372" y="${H-2}" text-anchor="end" style="font-size:9px;fill:#4b5a6b">not drawn to scale</text></svg>`;
+  const m=mch(ans,u,cands,`Right number! Now check the unit. The labels say ${o.n}.`);
+  return{prompt:q,visual:svg,answer:m.answer,choices:m.choices,why:m.why,text:true,hint:hint+` The labels say ${o.s}.`}};
+Object.assign(SKILLS,{unit:'Units on a ruler',unitwhich:'Which unit?',mstory:'Measuring stories',path:'Snail paths'});
 
 /* ---------- v5: Science ---------- */
 function mcq(bank,L,hintDefault){const pool=bank.filter(x=>L===1?x[0]<=2:(x[0]<=L&&x[0]>=L-1));const it=pick(pool.length?pool:bank);const [,q,a,w,h]=it;
@@ -822,7 +892,7 @@ function answer(btn){
       m.className='msg bad';m.textContent=`The answer is ${it.cents?it.answer+'¢':it.answer}. ${it.hint}`;
       document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
       setTimeout(()=>{document.querySelectorAll('.cell')[r.i].classList.add('done');setBall(r.i+1,'hop');r.i++;setTimeout(nextQ,700)},2600);
-    }else{m.className='msg bad';m.textContent=r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint}
+    }else{const w=it.why&&it.why[String(val)];m.className='msg bad';m.textContent=w||(r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint)}
   }
 }
 /* ---------- finales (v8): a random mystery bonus round, never a loss ---------- */
