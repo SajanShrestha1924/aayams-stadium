@@ -375,15 +375,15 @@ const TREE={
  Math:[
   {id:'s_add',name:'Addition',icon:'➕',blurb:'Bonds, sums and missing numbers.',types:['bond','add','add3','add3d','domino','plus9','twin','missing','tf','eqm'],ch:['c_add','c_addmiss','c_groups']},
   {id:'s_sub',name:'Subtraction',icon:'➖',blurb:'Taking away and finding the difference.',types:['sub','sub3','sub3d'],ch:['c_sub','c_submiss']},
-  {id:'s_pv',name:'Place value',icon:'🔢',blurb:'Tens, ones, hundreds and number names.',types:['expand','build','words','skip','skipx','blocks','regroup','tenmore'],ch:['c_pv4','c_dv']},
+  {id:'s_pv',name:'Place value',icon:'🔢',blurb:'Tens, ones, hundreds and number names.',types:['expand','build','words','skip','skipx','digval','expand4','blocks','regroup','tenmore'],ch:['c_pv4','c_dv']},
   {id:'s_nl',name:'Number lines',icon:'↔️',blurb:'Reading and filling number lines.',types:['nlread','nlfill','nlwhich','ba'],ch:['c_nlmix']},
-  {id:'s_cmp',name:'Comparing numbers',icon:'⚖️',blurb:'Bigger, smaller and in order.',types:['cmp','order'],ch:['c_cmpx','c_pv4']},
-  {id:'s_money',name:'Money',icon:'🪙',blurb:'Counting coins.',types:['coins'],ch:['c_change','c_dollar'],n:6},
-  {id:'s_time',name:'Time',icon:'⏰',blurb:'Reading the clock.',types:['clock'],ch:['c_elapsed'],n:6},
+  {id:'s_cmp',name:'Comparing numbers',icon:'⚖️',blurb:'Bigger, smaller and in order.',types:['cmp','order','cmpw','ordw'],ch:['c_cmpx','c_pv4']},
+  {id:'s_money',name:'Money',icon:'🪙',blurb:'Counting coins.',types:['coins','coinmake','change5'],ch:['c_change','c_dollar'],n:6},
+  {id:'s_time',name:'Time',icon:'⏰',blurb:'Reading the clock.',types:['clock','timeword','timelater'],ch:['c_elapsed'],n:6},
   {id:'s_meas',name:'Measurement',icon:'📏',blurb:'Inches and centimeters.',types:['ruler','cm','unit','unitwhich','mstory','path','tiles','cmpunit','tool'],ch:['c_len','c_unitmix']},
-  {id:'s_data',name:'Data and graphs',icon:'📊',blurb:'Reading bar and picture graphs.',types:['graph','picto'],ch:['c_tally']},
+  {id:'s_data',name:'Data and graphs',icon:'📊',blurb:'Reading bar and picture graphs.',types:['graph','picto','tally'],ch:['c_tally']},
   {id:'s_frac',name:'Fractions',icon:'🍕',blurb:'Halves, thirds and fourths.',types:['share'],ch:['c_frac'],n:6},
-  {id:'s_story',name:'Word problems',icon:'📖',blurb:'Story problems.',types:['story'],ch:['c_two'],n:8}],
+  {id:'s_story',name:'Word problems',icon:'📖',blurb:'Story problems.',types:['story','storyx'],ch:['c_two'],n:8}],
  Reading:[
   {id:'r_phon',name:'Phonics',icon:'🔤',blurb:'Silent e, word families and silly words.',types:['vce','rhyme','nonsense'],ch:['c_syl','c_igh']},
   {id:'r_end',name:'Word endings',icon:'✏️',blurb:'Adding -ed and -ing.',types:['ending'],ch:['c_endy'],n:6},
@@ -574,6 +574,67 @@ GEN.eqm=function(L){const n=rnd(L===1?20:30,L===3?99:60),mk=()=>{const a=rnd(1,n
   while(c.size<4){const a=rnd(1,n-1),d=pick([-2,-1,1,2,10,-10]),v=n+d;if(v<1)continue;if(a>=v)continue;c.add(Math.random()<.5||L===1?`${a} + ${v-a}`:`${v+a} − ${a}`)}
   return{prompt:`Which one equals <b>${n}</b>?`,answer:ans,choices:shuffle([...c]),text:true,cols:2,hint:`Work out each one. The answer ${n} is made by ${ans}.`}};
 Object.assign(SKILLS,{add3d:'Add 3-digit numbers',sub3d:'Subtract 3-digit numbers',domino:'Domino sums',plus9:'Adding 8 and 9',twin:'Twin facts',eqm:'Match the number'});
+
+/* ---------- v9e: compare, order, place value upgrades ---------- */
+const fmt=n=>n>=1000?String(n).replace(/\B(?=(\d{3})+$)/g,','):String(n);
+function cmpPair(L){let a,b;if(L===1){a=rnd(100,999);do{b=rnd(100,999)}while(b===a)}
+  else if(L===2){a=rnd(1000,9999);b=a+pick([-1,1])*rnd(1,9)*100;if(b<1000||b>9999)b=a+100}
+  else{a=rnd(1000,9999);const t=pick([10,1,100]);b=a+pick([-1,1])*t*rnd(1,3);if(b<1000||b>9999)b=a+t}
+  return[a,b]}
+GEN.cmpw=function(L){const [a,b]=cmpPair(L),big=Math.random()<.5,ans=big?Math.max(a,b):Math.min(a,b);
+  return{prompt:`Which number is <b>${big?'greater':'less'}</b>?`,big:`${fmt(a)}  or  ${fmt(b)}`,answer:fmt(ans),choices:shuffle([fmt(a),fmt(b)]),text:true,cols:2,small:true,hint:`Compare the biggest place first. ${fmt(ans)} is ${big?'greater':'less'}.`}};
+GEN.ordw=function(L){const n=L===1?3:3,a=[];while(a.length<n){const v=L===1?rnd(100,999):rnd(1000,9999);if(!a.includes(v)&&!a.some(x=>x===v))a.push(v)}
+  if(L===3){const base=rnd(1100,8900);a[0]=base;a[1]=base+rnd(1,9)*10;a[2]=base-rnd(1,9)*10}
+  const big=Math.random()<.5,ans=big?Math.max(...a):Math.min(...a);
+  return{prompt:`Which number is the <b>${big?'greatest':'least'}</b>?`,big:shuffle(a).map(fmt).join('   '),answer:fmt(ans),choices:shuffle(a.map(fmt)),text:true,cols:3,small:true,hint:`Look at the biggest place first. The ${big?'greatest':'least'} is ${fmt(ans)}.`}};
+GEN.digval=function(L){const t=L===1?rnd(1,9):rnd(1,9),h=rnd(1,9),o=rnd(0,9),th=rnd(1,9);let ds,n;
+  if(L<3){n=h*100+t*10+o;ds=[h,t,o]}else{n=th*1000+h*100+t*10+o;ds=[th,h,t,o]}
+  const pl=ds.length,i=rnd(0,pl-1),d=ds[i];if(d===0)return GEN.digval(L);
+  const mult=Math.pow(10,pl-1-i),ans=d*mult,nm=['ones','tens','hundreds','thousands'][pl-1-i];
+  return{prompt:`What is the <b>value</b> of the digit <b>${d}</b> in ${fmt(n)}?`,answer:ans,choices:opts(ans,[d,d*10,d*100,d*1000,ans/10,ans*10].filter(x=>x>0&&x!==ans&&x<10000)),hint:`${d} is in the ${nm} place. ${d} ${nm} = ${ans}.`}};
+GEN.expand4=function(L){const th=rnd(1,9),h=rnd(L===1?0:1,9),t=rnd(0,9),o=rnd(0,9),n=th*1000+h*100+t*10+o,parts=[th*1000,h*100,t*10,o].filter(x=>x>0);
+  const asked=parts.join(' + ');const c=new Set([n]);const d=[n+100,n-100,n+10,n-10,n+1000,n-1000,th*1000+t*100+h*10+o];for(const x of shuffle(d)){if(x>=1000&&x<10000&&c.size<4)c.add(x)}
+  return{prompt:'Which number is this?',big:asked,answer:fmt(n),choices:shuffle([...c].map(fmt)),text:true,cols:2,small:true,hint:`Write each part in its place: ${asked} = ${fmt(n)}.`}};
+Object.assign(SKILLS,{cmpw:'Greater or less',ordw:'Greatest and least',digval:'Value of a digit',expand4:'Expanded form to number'});
+
+/* ---------- v9f: word problems, time, money, data ---------- */
+const NAMES=['Aayam','Maya','Leo','Zoe','Sam','Ava','Omar','Lila'],THINGS=[['stickers','sticker'],['cards','card'],['marbles','marble'],['stars','star'],['cookies','cookie'],['pencils','pencil'],['books','book'],['balls','ball']];
+GEN.storyx=function(L){const who=pick(NAMES),[th]=pick(THINGS);let q,ans,hint;
+  const a=rnd(L===1?5:12,L===1?15:L===2?60:90),b=rnd(2,L===1?9:L===2?30:45),k=pick(L===1?['more','left','start','diff']:L===2?['more','left','start','diff','change']:['two','diff','start','change']);
+  if(k==='more'){ans=a+b;q=`${who} has <b>${a}</b> ${th}. A friend gives ${who} <b>${b}</b> more. How many ${th} now?`;hint=`Giving more means add: ${a} + ${b} = ${ans}.`}
+  else if(k==='left'){const x=a+b;ans=a;q=`${who} had <b>${x}</b> ${th} and gave away <b>${b}</b>. How many ${th} are left?`;hint=`Gave away means take away: ${x} − ${b} = ${a}.`}
+  else if(k==='start'){const x=a+b;ans=a;q=`${who} had some ${th}. ${who} got <b>${b}</b> more and now has <b>${x}</b>. How many did ${who} have at first?`;hint=`The missing part is the start. ${x} − ${b} = ${a}.`}
+  else if(k==='diff'){const n2=pick(NAMES.filter(n=>n!==who)),big=a+b;ans=b;q=`${who} has <b>${big}</b> ${th}. ${n2} has <b>${a}</b>. How many <b>more</b> does ${who} have?`;hint=`How many more? Subtract: ${big} − ${a} = ${b}.`}
+  else if(k==='change'){const x=a+b;ans=b;q=`${who} had <b>${a}</b> ${th}. Now ${who} has <b>${x}</b>. How many ${th} did ${who} get?`;hint=`${a} + ? = ${x}. ${x} − ${a} = ${b}.`}
+  else{const c=rnd(5,30);ans=a+b-c;if(ans<0)return GEN.storyx(L);q=`${who} has <b>${a}</b> ${th}. ${who} gets <b>${b}</b> more, then gives away <b>${c}</b>. How many are left?`;hint=`Step 1: ${a} + ${b} = ${a+b}. Step 2: ${a+b} − ${c} = ${ans}.`}
+  return{prompt:q,answer:ans,choices:opts(ans,[a,b,a+b,Math.abs(a-b),ans+1,ans-1,ans+10,ans-10].filter(x=>x>=0&&x!==ans)),hint,small:true}};
+/* time later / half past */
+const tstr=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+GEN.timelater=function(L){const h=rnd(1,12),m=pick(L===1?[0,30]:[0,15,30,45]),add=L===1?rnd(1,3):L===2?pick([1,2,3,4]):pick([1,2,3]),unit=L===3?'half hour':'hour',mins=L===3?30*add:60*add;
+  let tm=h*60+m+mins,H=Math.floor(tm/60)%12||12,M=tm%60;const ans=tstr(H,M);
+  const c=new Set([ans]);for(const d of shuffle([-60,60,-30,30,120,15,-15])){const t2=((h*60+m+mins+d)%720+720)%720,x=tstr(Math.floor(t2/60)||12,t2%60);if(c.size<4)c.add(x)}
+  return{prompt:`It is <b>${tstr(h,m)}</b>. What time will it be in <b>${add} ${unit}${add>1?'s':''}</b>?`,answer:ans,choices:shuffle([...c]),text:true,cols:2,hint:`${unit==='hour'?'Each hour adds 1 to the hour.':'Two half hours make 1 hour.'} ${tstr(h,m)} + ${mins>=60?mins/60+' h':mins+' min'} = ${ans}.`}};
+GEN.timeword=function(L){const h=rnd(1,12),k=pick(L===1?[0,30]:[0,15,30,45]),w={0:`${h} o'clock`,15:`quarter past ${h}`,30:`half past ${h}`,45:`quarter to ${h%12+1}`}[k],ans=tstr(h,k);
+  const c=new Set([ans]);for(const x of shuffle([tstr(h,30),tstr(h,0),tstr(h,15),tstr(h,45),tstr(h%12+1,0),tstr(h%12+1,30)]))if(c.size<4)c.add(x);
+  return{prompt:`Which time is <b>${w}</b>?`,answer:ans,choices:shuffle([...c]),text:true,cols:2,hint:`${k===0?'O\'clock means 0 minutes.':k===15?'Quarter past is 15 minutes after.':k===30?'Half past is 30 minutes.':'Quarter to is 15 minutes before the next hour, so :45.'}`}};
+/* money: make an amount, change */
+GEN.coinmake=function(L){const tgt=L===1?pick([15,20,25,30,35,40]):L===2?rnd(21,60):rnd(41,95),nm={25:['quarter','quarters'],10:['dime','dimes'],5:['nickel','nickels'],1:['penny','pennies']},D=[25,10,5,1];
+  const show=c=>D.filter(d=>c[d]).map(d=>`${c[d]} ${nm[d][c[d]>1?1:0]}`).join(' + '),sum=c=>D.reduce((a,d)=>a+d*(c[d]||0),0);
+  const mk=()=>{let r=tgt;const c={};for(const d of shuffle(D.slice(0,3))){const n=Math.floor(Math.random()*(Math.min(3,Math.floor(r/d))+1));if(n){c[d]=n;r-=d*n}}c[1]=(c[1]||0)+r%5;r-=r%5;if(r){c[5]=(c[5]||0)+r/5}return c};
+  const good=mk(),seen=new Set([show(good)]),bad=[];let t=0;
+  while(bad.length<3&&t++<400){const c={...good},d1=pick(D),d2=pick(D);if(d1===d2)continue;if(c[d1]>0){c[d1]--;c[d2]=(c[d2]||0)+1}else continue;const k=show(c);if(sum(c)!==tgt&&sum(c)>0&&!seen.has(k)&&Object.values(c).reduce((a,b)=>a+b,0)<=9){seen.add(k);bad.push(k)}}
+  if(bad.length<3||Object.values(good).reduce((a,b)=>a+b,0)>9)return GEN.coinmake(L);
+  return{prompt:`Which coins make <b>${tgt}¢</b>?`,answer:show(good),choices:shuffle([show(good),...bad]),text:true,cols:1,hint:`Add up each choice. ${show(good)} = ${tgt}¢.`}};
+GEN.change5=function(L){const pay=L===1?pick([10,20,25,50]):pick([50,75,100]),cost=rnd(L===1?3:11,pay-L,1),ch=pay-cost;
+  return{prompt:`A toy costs <b>${cost}¢</b>. You pay <b>${pay}¢</b>. How much change?`,answer:ch,cents:true,choices:opts(ch,[ch+1,ch-1,ch+5,ch-5,cost,ch+10].filter(x=>x>0)),hint:`Change is what is left: ${pay} − ${cost} = ${ch}.`}};
+/* tally marks */
+function tallySVG(n){let g='',x=8;for(let k=0;k<Math.floor(n/5);k++){for(let i=0;i<4;i++)g+=`<line x1="${x+i*9}" y1="8" x2="${x+i*9}" y2="42" stroke="#0b1a2b" stroke-width="3" stroke-linecap="round"/>`;g+=`<line x1="${x-4}" y1="36" x2="${x+34}" y2="14" stroke="#d7263d" stroke-width="3" stroke-linecap="round"/>`;x+=46}
+  for(let i=0;i<n%5;i++)g+=`<line x1="${x+i*9}" y1="8" x2="${x+i*9}" y2="42" stroke="#0b1a2b" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg class="viz" viewBox="0 0 ${Math.max(60,x+50)} 50" width="${Math.min(340,Math.max(60,x+50))}" role="img" aria-label="${n} tally marks">${g}</svg>`}
+GEN.tally=function(L){const n=rnd(L===1?3:6,L===1?14:L===2?24:34);
+  if(L<3)return{prompt:'How many tally marks? Count by 5s.',visual:tallySVG(n),answer:n,choices:opts(n,[n+1,n-1,n+5,n-5,Math.floor(n/5)*4+n%5].filter(x=>x>0)),hint:`Each crossed group is 5. ${Math.floor(n/5)} groups = ${Math.floor(n/5)*5}, plus ${n%5} more = ${n}.`};
+  const m=rnd(3,n-1),n2=pick(['Red','Blue','Green']),o2=pick(['Dogs','Cats']);return{prompt:`Tally for <b>${o2}</b>:  how many <b>more</b> than ${m}?`,visual:tallySVG(n),answer:n-m,choices:opts(n-m,[n+m,n-m+1,n-m-1,m,n].filter(x=>x>0)),hint:`Count the tally: ${n}. Then ${n} − ${m} = ${n-m}.`}};
+Object.assign(SKILLS,{storyx:'Story problems',timelater:'Time later',timeword:'Time in words',coinmake:'Make an amount',change5:'Making change',tally:'Tally marks'});
 
 /* ---------- v5: Science ---------- */
 function mcq(bank,L,hintDefault){const pool=bank.filter(x=>L===1?x[0]<=2:(x[0]<=L&&x[0]>=L-1));const it=pick(pool.length?pool:bank);const [,q,a,w,h]=it;
