@@ -14,32 +14,34 @@ This doc is the source of truth for what Aayam is learning in 2nd grade at Audub
 
 The class covers 24 skills across math and literacy; Goal Rush v1 fully covers 8 of them and partly covers 9.
 
-| Skill | Where seen | Goal Rush v1 |
+| Skill | Where seen | Goal Rush v7 |
 | --- | --- | --- |
-| Add within 20, doubles | Seesaw Dec 9; worksheets | Built |
-| Add and subtract within 100 (regrouping) | Seesaw Oct 21; Sparkles worksheet | Partial: addition only |
-| Add four two-digit addends | Seesaw Oct 26 | Not built |
-| Mental math: 10 more, 10 less, 100 more, 100 less | Seesaw Nov 4 | Not built |
-| Number bonds, missing numbers | Worksheets | Built |
-| Base-ten blocks, representing 3-digit numbers | Seesaw Oct 19 to Dec 9 | Partial: no block pictures |
-| Expanded form, standard form | Seesaw, worksheets | Built |
-| Moving place values (315 = 31 tens 5 ones) | Seesaw Oct 19, Nov 11 | Not built |
-| Compare 3-digit numbers with > < = | Seesaw Oct 26, Dec 9 | Not built |
-| Order numbers least to greatest | Seesaw Nov 4, Nov 10, Nov 11 | Not built |
-| Skip counting within 1000 | Seesaw Dec 9; dot-to-dot worksheet | Built |
-| Coins: counting, sorting, money word problems | Seesaw Oct 26; Money Math worksheet | Partial: counting only |
-| Bar graphs and data | Seesaw Oct 26; Classy Cars worksheet | Built |
-| Add and subtract story problems | Seesaw Oct 26; spiral reviews; worksheets | Partial: one-step only |
-| Measure with a ruler: inches, centimeters, broken ruler, estimate vs actual | Seesaw Nov 30 | Partial: inches only |
-| Tell and write time | Seesaw Dec 9 | Not built |
-| Equal shares: halves, thirds, fourths | Seesaw Dec 9 | Not built |
-| Decoding words (vowel teams, igh, y as a vowel, silent e) | Seesaw CFA 1 and 2 | Partial: silent e only |
+| Add within 20, doubles | Seesaw Dec 9; worksheets | Built (Addition) |
+| Add and subtract within 100 (regrouping) | Seesaw Oct 21; Sparkles worksheet | Built (Addition, Subtraction) |
+| Add four two-digit addends | Seesaw Oct 26 | Partial: three addends, more in Challenge |
+| Mental math: 10 more, 10 less, 100 more, 100 less | Seesaw Nov 4 | Built (Place value) |
+| Number bonds, missing numbers | Worksheets | Built (Addition) |
+| Base-ten blocks, representing 3-digit numbers | Seesaw Oct 19 to Dec 9 | Built, with block pictures (Place value) |
+| Expanded form, standard form | Seesaw, worksheets | Built (Place value) |
+| Moving place values (315 = 31 tens 5 ones) | Seesaw Oct 19, Nov 11 | Built (Place value) |
+| Compare 3-digit numbers with > < = | Seesaw Oct 26, Dec 9 | Built (Comparing numbers) |
+| Order numbers least to greatest | Seesaw Nov 4, Nov 10, Nov 11 | Built (Comparing numbers) |
+| Skip counting within 1000 | Seesaw Dec 9; dot-to-dot worksheet | Built (Place value) |
+| Coins: counting, sorting, money word problems | Seesaw Oct 26; Money Math worksheet | Built (Money), change and dollar problems in Challenge |
+| Bar graphs and data | Seesaw Oct 26; Classy Cars worksheet | Built (Data and graphs: bar, picture, tally) |
+| Add and subtract story problems | Seesaw Oct 26; spiral reviews; worksheets | Built with dot and bar-model pictures (Word problems) |
+| Measure with a ruler: inches, centimeters, broken ruler, estimate vs actual | Seesaw Nov 30 | Built (Measurement) |
+| Tell and write time | Seesaw Dec 9 | Built, analog clock (Time) |
+| Equal shares: halves, thirds, fourths | Seesaw Dec 9 | Built (Fractions) |
+| Decoding words (vowel teams, igh, y as a vowel, silent e) | Seesaw CFA 1 and 2 | Built: silent e, rhymes, endings; igh and y in Challenge (Phonics) |
 | Read passages aloud for fluency | Seesaw Oct 26 | Not built: needs a microphone |
-| Nonsense word fluency | Worksheet, Nov week 3 | Partial |
-| say, says, saying, said | Worksheet | Built |
+| Nonsense word fluency | Worksheet, Nov week 3 | Built (Phonics) |
+| say, says, saying, said | Worksheet | Built (Heart words) |
 | Nonfiction comprehension: facts, text structure, character traits | Seesaw reading stations | Not built |
-| Fill the sentence (maze) | DIBELS maze worksheet | Built |
+| Fill the sentence (maze) | DIBELS maze worksheet | Built (Sentences) |
 | Opinion writing with reasons | Seesaw Dec 4; worksheet | Not built |
+| Forces and motion (push, pull, friction, gravity) | Seesaw science posts | Built, animated (Science) |
+| Sound (vibration, pitch, volume) | Seesaw science posts | Built, animated (Science) |
 
 ## Math: what the class teaches
 
@@ -160,20 +162,65 @@ All 146 worksheet photos (IMG\_8333 to IMG\_8479) and the one video were reviewe
 
 Goal Rush v1 is live: 4 worlds, 17 skills, 3 adaptive levels each, 10 gates plus a penalty kick per run, coins and 6 unlockable balls, and a parent view. Update this section whenever the game changes.
 
-| Priority | Improvement | Based on | Notes |
+| Priority | Improvement | Based on | Status (Dec 15, 2026) |
 | --- | --- | --- | --- |
-| 1 | Compare and order 3-digit numbers (> < =, least to greatest) | Seesaw Oct 26, Nov 4, Nov 10, Nov 11, Dec 9 | Most repeated skill in the feed |
-| 2 | Moving place values (315 = 31 tens + 5 ones) | Seesaw Oct 19, Nov 11 | New gate type with block pictures |
-| 3 | Base-ten block pictures for representing numbers | Seesaw Oct 22, Nov 4, Nov 30 | Draw blocks in SVG |
-| 4 | 10 more, 10 less, 100 more, 100 less | Seesaw Nov 4 | Quick generator |
-| 5 | Tell time to 5 minutes | Seesaw Dec 9 | SVG analog clock |
-| 6 | Measurement: centimeters, broken ruler, estimate vs actual | Seesaw Nov 30 | Extends the ruler gate |
-| 7 | Equal shares: halves, thirds, fourths | Seesaw Dec 9 | Tap the correctly split shape |
-| 8 | Add up to four 2-digit numbers; subtraction within 100 | Seesaw Oct 21, Oct 26 | Extend add and missing |
-| 9 | Money word problems and coin sort | Seesaw Oct 26 | Extend coins |
-| 10 | Decoding words: igh, y as a vowel, vowel teams, silent e | Seesaw CFA 1 and 2 | Use the real word lists above |
-| 11 | Short nonfiction passage with a question | Seesaw reading stations | Needs original passages, not the teacher's text |
-| 12 | Opinion writing prompt (typed reason) | Seesaw Dec 4 | Parent reviews, no auto-grading |
-| 13 | Read-aloud fluency | Seesaw CFA, fluency check | Needs microphone permission; low priority |
+| 1 | Compare and order 3-digit numbers (> < =, least to greatest) | Seesaw Oct 26, Nov 4, Nov 10, Nov 11, Dec 9 | Built |
+| 2 | Moving place values (315 = 31 tens + 5 ones) | Seesaw Oct 19, Nov 11 | Built |
+| 3 | Base-ten block pictures for representing numbers | Seesaw Oct 22, Nov 4, Nov 30 | Built |
+| 4 | 10 more, 10 less, 100 more, 100 less | Seesaw Nov 4 | Built |
+| 5 | Tell time to 5 minutes | Seesaw Dec 9 | Built (SVG analog clock) |
+| 6 | Measurement: centimeters, broken ruler, estimate vs actual | Seesaw Nov 30 | Built |
+| 7 | Equal shares: halves, thirds, fourths | Seesaw Dec 9 | Built |
+| 8 | Add up to four 2-digit numbers; subtraction within 100 | Seesaw Oct 21, Oct 26 | Partial: three addends |
+| 9 | Money word problems and coin sort | Seesaw Oct 26 | Built, change problems in Challenge |
+| 10 | Decoding words: igh, y as a vowel, vowel teams, silent e | Seesaw CFA 1 and 2 | Built |
+| 11 | Short nonfiction passage with a question (original passages, not the teacher's text) | Seesaw reading stations | Open |
+| 12 | Opinion writing prompt (typed reason); parent reviews, no auto-grading | Seesaw Dec 4 | Open |
+| 13 | Read-aloud fluency (needs microphone permission; low priority) | Seesaw CFA, fluency check | Open |
 
 Open items: the Seesaw Messages tab (5 unread) was deliberately not opened, and carousel pages beyond page 1 could not be read (they load blank). Archived classes (Kinder, 1st grade) were not read. Game v2 (December 2026) added: subtraction, 10 more/less, base-ten blocks, moving place values, comparing, ordering, real or silly words, centimeters, picture graphs, clocks and equal shares. Still to build: multiplication facts, missing addends in 2-digit sums, three-term sums, vowel teams and soft c/g word lists, central idea and text-feature questions, tally charts, S/C/R number-line strategies.
+
+## Game structure (v7)
+
+The game is a skill tree: Subject cards (Math, Reading, Science) hold skills, and each skill mixes question types the child never sees named. A skill is a run of 10 gates (6 or 8 for thin skills) and a penalty kick. Stars come from first-try accuracy: 3 stars at 90% or more, 2 stars at 70% or more.
+
+| Subject | Skills, in order |
+| --- | --- |
+| Math | Addition, Subtraction, Place value, Comparing numbers, Money, Time, Measurement, Data and graphs, Fractions, Word problems |
+| Reading | Phonics, Word endings, Heart words, Sentences |
+| Science | Force and motion, Sound, Matter, Living things, Earth and sky |
+
+- Soft lock: a skill shows "Best after \<previous skill>" until the previous skill has a star. Nothing is blocked.
+- Optional Challenge on every skill: 8 harder gates, 3 coins per first-try gate, no level changes.
+- Each question type has 3 levels. It levels up at 80% or more first-try (at least 2 tries) and down below 50%.
+- A question missed on the first try returns about 3 gates later. Questions do not repeat within a run, and recently seen ones are avoided across runs.
+- Pictures and animations: base-ten blocks, analog clocks, share circles, tally charts, dot and bar-model word problems, and 30 animated science scenes.
+- Science for Force and motion and Sound comes from Aayam's Seesaw posts. Matter, Living things and Earth and sky follow general grade-2 topics and are not yet checked against his class.
+- Parent view: tabs per subject, doing well and needs practice, per-type level, tries, first-try % and trend over the last 5 runs, recent misses, recent runs. Data stays on the device.
+- Works offline as a PWA (service worker `goalrush-v7`). The offline test was last run on v2 and needs a re-run.
+
+## Curriculum comparison
+
+Aayam's Texas grade-2 work is strong on place value and addition and subtraction, and thin on multiplication, fractions, measurement, time and science. These three systems shaped the Challenge levels.
+
+| System | Grade 2 focus |
+| --- | --- |
+| Texas TEKS, grade 2 | Base-10 place value comparisons, add and subtract within 1,000, foundations of multiplication |
+| Singapore, Primary 2 | Numbers to 1,000, add and subtract within 1,000 with bar-model two-step word problems, tables of 2, 5 and 10, fractions of a whole, money, time |
+| England, Year 3 (one year ahead) | 3-digit column add and subtract, tables of 3, 4 and 8, fractions, tally, pictograms and bar charts |
+
+The research summaries come from web searches in Dec 2026 and are not a full curriculum audit.
+
+## Build history
+
+The detailed log lives in the repo at `docs/BUILD_LOG.md`. In short:
+
+| Version | Change |
+| --- | --- |
+| v1 | First Goal Rush: Math and Reading worlds, coins, goals, ball locker, offline PWA |
+| v2 | Full pass over photos and Seesaw: 12 new question types |
+| v3 | Subject categories and a parent view with per-skill progress across runs |
+| v4 | Skill tree with soft lock and the optional Challenge level |
+| v5 | Science subject |
+| v6 | 30 animated science scenes and picture word problems |
+| v7 | No-repeat questions, bigger question banks, local git commit |
