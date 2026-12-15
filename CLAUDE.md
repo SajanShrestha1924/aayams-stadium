@@ -43,12 +43,22 @@ Subject → Skill → question types (hidden from the child).
 - Bump `VERSION` in `sw.js` on every release.
 - Science content currently matches only force and motion and sound from his class (Seesaw); other science skills follow general 2nd grade (TEKS) topics. Replace with class material as it arrives.
 
+## v9 (Dec 2026): from the second photo batch
+- sw VERSION is `goalrush-v9`. Plan and photo findings: `docs/update-plan-v9.md`.
+- Measurement: `unit`, `unitwhich`, `mstory`, `path`, `tiles`, `cmpunit`, `tool`, Challenge `c_unitmix`. Choices are strings like "5 in"; the wrong-unit foil carries a specific hint through `it.why[choice]`. Each unit slip is counted in `save.slips` (shown in the parent view).
+- Number lines (`s_nl`): `nlread`, `nlfill`, `nlwhich`, `ba`, Challenge `c_nlmix`. `skipx` (missing number, steps 2 to 100) lives in Place value.
+- Addition and subtraction: `add3d`, `sub3d` (real regrouping), `domino`, `plus9`, `twin`, `eqm`.
+- Compare and place value: `cmpw`, `ordw`, `digval`, `expand4`.
+- Word problems, time, money, data: `storyx`, `timelater`, `timeword`, `coinmake`, `change5`, `tally`.
+- Science: new Weather skill (`SCI.weather`). Reading: `passage`, `textfeat` (new skills), `vteam`, `softcg` (in Phonics).
+- Generators may return `why:{choice:message}` for a targeted wrong-answer message.
+
 ## Next work, in order
 1. New class material: read new photos and Seesaw posts, add to `docs/learning-library.md`, then add or adjust skills.
-2. Multiplication facts (2, 3, 4, 5, 10), 3-term sums, S/C/R number-line strategies, tally charts.
-3. Reading: central idea, text features, vowel teams and soft c/g decoding lists.
-4. More scenes for Reading vocabulary and for any Science questions still without one.
-5. Hosting decision (GitHub Pages or an iOS wrapper) and which devices Aayam uses.
+2. Not built yet from the v9 plan: Sprint ("beat your own time" fluency mode), parent fluency log, grid-puzzle finale, A/B/C test-style letters, `rulerwho` (teacher's intended answer unknown), "select TWO" answers, set-the-clock-hands.
+3. Multiplication facts (2, 3, 4, 5, 10) and 3-term sums.
+4. More scenes for Reading vocabulary and for Science questions without one. Thin pools: passage (about 8 to 11 items), textfeat, tally, plus9, twin.
+5. Hosting decision (GitHub Pages or an iOS wrapper) and which devices Aayam uses. Offline test still needs a real browser (the in-app pane cannot register service workers).
 
 The full backlog is in `docs/learning-library.md`.
 

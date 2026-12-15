@@ -97,6 +97,11 @@ Fix: `fresh(type)` regenerates until the question is not already in this run (ha
 - More photos and Seesaw screenshots will arrive through the year; new class work becomes new skills or challenges.
 - Git identity on the folder was unset; the v7 commit used fallback name and email.
 
+## 9b. v9 release (Dec 2026)
+- Built from 113 photos (second batch). All phases of `docs/update-plan-v9.md` except the items listed under Next work in CLAUDE.md.
+- Fuzzed all types 3000 runs per level: answer in choices, no duplicates, no negative or NaN. Played 4 gates of every skill and Challenge in the browser with no errors.
+- Offline test could not be run in the in-app browser (no service workers). Run it on a real browser before use.
+
 ## 10. Process rules
 
 - Fuzz every generator after changes.
