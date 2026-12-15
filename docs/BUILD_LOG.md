@@ -2,7 +2,7 @@
 
 Soccer/obby-style learning game for Aayam (2nd grade). Single-file PWA, no build step. Content comes from his worksheet photos and Seesaw feed, tracked in the Claude Doc "Aayam 2nd grade learning library" (mirrored in `docs/learning-library.md`).
 
-Last updated: 2026-12-15. Current version: v7 (`sw.js` VERSION `goalrush-v7`). Commit `bbfb276` is the first commit on `main`. Not pushed: no remote yet.
+Last updated: 2026-12-15. Current version: v8 (`sw.js` VERSION `goalrush-v8`). Commit `bbfb276` is v7, the first commit on `main`. Not pushed: no remote yet.
 
 ## 1. Inputs
 
@@ -22,6 +22,7 @@ Last updated: 2026-12-15. Current version: v7 (`sw.js` VERSION `goalrush-v7`). C
 | v5 | Science subject: 5 skills, about 27 questions each plus 8 challenge each. |
 | v6 | 30 animated SVG scenes for Science, picture word problems (dots and bar models), tap to replay. |
 | v7 | No-repeat logic, retry fix, bigger banks, rewritten Reading generators. |
+| v8 | Finales: a random mystery bonus round (Aim and power, Target practice, Free kick) replaces the pick-a-corner penalty. Star payoff and Golden ball. |
 
 ## 3. Structure (v7)
 
@@ -38,6 +39,17 @@ Skill order (approved by the user: "Perfect on Order"):
 - **Math:** Addition, Subtraction, Place value, Comparing numbers, Money, Time, Measurement, Data and graphs, Fractions, Word problems.
 - **Reading:** Phonics, Word endings, Heart words, Sentences.
 - **Science:** Force and motion, Sound, Matter, Living things, Earth and sky.
+
+## 3b. Finales (v8)
+
+- After the 10 gates a "Mystery kick" reveal picks one of three bonus rounds at random, never the same one twice in a row (`save.lastFin`). Nobody can lose: every finale scores.
+- **Aim and power:** a crosshair sweeps the goal; tap LOCK, then stop a moving line in the green zone. Perfect power +2 coins, good +1.
+- **Target practice:** 12 seconds, tap targets that pop up in the goal. +1 coin per hit, up to 5.
+- **Free kick:** swipe up from the ball to bend it over a wall of four defenders. Top corner +2, nice bend +1. "Just kick it" button for easy play.
+- Payoff: goal coins = base (3, or 8 in a Challenge) × stars (1 to 3) + finale bonus. The star multiplier is shown before the finale.
+- Golden ball: unlocks after 3 three-star finales (`save.hat`). It is not bought with coins.
+- Code: `penalty()` (mystery), `finAim`, `finTargets`, `finFree`, `endFinale`, `loopRAF`; `finish()` now guards with `r.done`.
+- Tested in Chromium with Playwright: each finale ends on the result screen, coins match the formula, no page errors, no back-to-back repeats over 12 runs, Golden unlocks on the third Hat trick. Touch/swipe not tested on a real phone.
 
 ## 4. Design decisions
 

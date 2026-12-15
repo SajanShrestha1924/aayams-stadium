@@ -54,3 +54,11 @@ The full backlog is in `docs/learning-library.md`.
 
 ## Style
 Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encouraging, with no timers that punish and no shaming for wrong answers. The audience is a 7-year-old, so keep reading load low and use pictures where possible.
+
+
+## Finales (v8)
+- `penalty()` is now a random mystery finale: `finAim`, `finTargets`, `finFree`. Payoff: base (3, Challenge 8) x stars + bonus, via `endFinale`.
+- Never let a finale lose. Keep rounds to about 12 seconds. New finales go in `FIN` and need a `fin*` function that ends by calling `endFinale(r,stars,bonus,label)`.
+- Golden ball (BALLS[6]) unlocks at `save.hat>=3` (three 3-star finales), not by coins. Use `ballOK(i)`.
+- Test finales with Playwright by calling `finAim(run,3)` etc. directly after `startRun(TREE.Math[0].id)`. Do not also call `penalty()` or two finales run at once.
+- sw VERSION is `goalrush-v8`.
