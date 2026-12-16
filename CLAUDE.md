@@ -66,10 +66,11 @@ The full backlog is in `docs/learning-library.md`.
 Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encouraging, with no timers that punish and no shaming for wrong answers. The audience is a 7-year-old, so keep reading load low and use pictures where possible.
 
 
-## Pet Kicko (v10, replaces the v8 finales)
-- Finishing a card calls `penalty()` → `petFeed(r)`: Kicko eats food = stars (x2 for Challenge). Coins still pay (3, Challenge 8) x stars. Never a loss.
-- `save.pet={food,toys,worn,fed,seenGuide}` (migrated by `petFix()`). Stages by `PET_AT=[5,20,50,100]`: Egg, Baby, Kid, Teen, Champion. `petSVG(stage,worn,hungry,size)` draws it (inline SVG, offline).
-- 3 stars on a skill gives that skill's item (`TOYS`, keyed by skill id); tap to wear on the home screen. Hungry after 24h, never sad.
-- `petGuide()` is the tap-to-learn "How to raise your pet" overlay (? button; auto-shows once).
-- Golden ball (BALLS[6]) unlocks at `save.hat>=3` (three 3-star runs). Use `ballOK(i)`.
-- Old finale games (`finAim` etc.) were removed. sw VERSION is `goalrush-v10`.
+## Pet Kicko (v11; coins and balls removed)
+- Finishing a game calls `penalty()` → `petFeed(r)`: Kicko eats 1 food (Challenge 2), `save.goals++` counts games. Never a loss. Kids see "games", not "cards".
+- No coins, no ball locker, no Golden ball. Old `coins`, `ball`, `hat` fields stay in saves but nothing reads them. Run header shows "Right N" (first-try count).
+- `save.pet={food,toys,worn,fed,seenGuide,v}`. `petFix()` migrates (v11 maps old food scale 5/20/50/100 to the matching stage). Stages by `PET_AT=[2,6,14,30]`: Egg, Baby, Kid, Teen, Champion.
+- `petSVG(stage,worn,hungry,size)`, `appleSVG`, `petBar` (one block per game until next stage), `petGoal` ("Play N more games to hatch me!").
+- 3 stars on a skill gives that skill's item (`TOYS`, emoji for now); tap to wear on home. Hungry after 24h, never sad.
+- `petGuide()` is the tap-to-learn overlay (? button, X close, tap outside; auto-shows once).
+- sw VERSION is `goalrush-v11`.
