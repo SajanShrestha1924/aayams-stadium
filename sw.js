@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION on every release so devices pick up the new files.
-const VERSION = 'goalrush-v9';
+const VERSION = 'goalrush-v10';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png',

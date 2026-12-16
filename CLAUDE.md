@@ -66,9 +66,10 @@ The full backlog is in `docs/learning-library.md`.
 Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encouraging, with no timers that punish and no shaming for wrong answers. The audience is a 7-year-old, so keep reading load low and use pictures where possible.
 
 
-## Finales (v8)
-- `penalty()` is now a random mystery finale: `finAim`, `finTargets`, `finFree`. Payoff: base (3, Challenge 8) x stars + bonus, via `endFinale`.
-- Never let a finale lose. Keep rounds to about 12 seconds. New finales go in `FIN` and need a `fin*` function that ends by calling `endFinale(r,stars,bonus,label)`.
-- Golden ball (BALLS[6]) unlocks at `save.hat>=3` (three 3-star finales), not by coins. Use `ballOK(i)`.
-- Test finales with Playwright by calling `finAim(run,3)` etc. directly after `startRun(TREE.Math[0].id)`. Do not also call `penalty()` or two finales run at once.
-- sw VERSION is `goalrush-v8`.
+## Pet Kicko (v10, replaces the v8 finales)
+- Finishing a card calls `penalty()` → `petFeed(r)`: Kicko eats food = stars (x2 for Challenge). Coins still pay (3, Challenge 8) x stars. Never a loss.
+- `save.pet={food,toys,worn,fed,seenGuide}` (migrated by `petFix()`). Stages by `PET_AT=[5,20,50,100]`: Egg, Baby, Kid, Teen, Champion. `petSVG(stage,worn,hungry,size)` draws it (inline SVG, offline).
+- 3 stars on a skill gives that skill's item (`TOYS`, keyed by skill id); tap to wear on the home screen. Hungry after 24h, never sad.
+- `petGuide()` is the tap-to-learn "How to raise your pet" overlay (? button; auto-shows once).
+- Golden ball (BALLS[6]) unlocks at `save.hat>=3` (three 3-star runs). Use `ballOK(i)`.
+- Old finale games (`finAim` etc.) were removed. sw VERSION is `goalrush-v10`.

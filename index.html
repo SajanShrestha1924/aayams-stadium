@@ -132,6 +132,28 @@ td.lv{letter-spacing:3px;color:var(--hot)}
 .confetti{position:fixed;top:-10px;width:10px;height:14px;animation:fall 1.8s linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media (max-width:420px){.worlds{gap:10px}.world{padding:14px 10px 12px}.choices{gap:9px}}
+/* pet v10 */
+.petpanel{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:18px;padding:8px 12px;margin:8px 0}
+.petbtn{background:none;border:0;padding:0;cursor:pointer;flex:none}
+.petinfo{display:grid;gap:4px;min-width:0}.petinfo small{font-size:14px;opacity:.9}
+.pbar{height:12px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.pbar i{display:block;height:100%;background:var(--lamp)}
+.toyrow{display:flex;gap:6px;flex-wrap:wrap}
+.toy{min-width:44px;min-height:44px;font-size:22px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.toy[aria-pressed="true"]{border-color:var(--lamp);background:rgba(255,210,63,.2)}
+.petstage{position:relative;display:grid;place-items:center;height:230px;overflow:hidden}
+.fd{position:absolute;top:-30px;font-size:30px;font-style:normal;animation:fall 1s ease-in forwards}
+@keyframes fall{to{top:55%;opacity:0}}
+.pet .bob,.pet .wob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 1.6s ease-in-out infinite}
+.pet.hungry .bob{animation-duration:.7s}
+.pet.happy{animation:hop .9s ease-in-out}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.02)}}
+@keyframes hop{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0) rotate(6deg)}}
+.guide{position:fixed;inset:0;background:rgba(5,12,22,.88);display:grid;place-items:center;z-index:50;padding:16px}
+.gc{background:var(--navy2,#12304d);border:3px solid var(--lamp);border-radius:20px;padding:18px;max-width:400px;width:100%;text-align:center}
+.gc h2{font-size:24px;margin:6px 0}.gc p{font-size:18px;font-weight:600}.gh{font-size:13px;opacity:.7}
+.gp{min-height:90px;display:grid;place-items:center}
+.stg{display:flex;gap:4px;justify-content:center}.stg>div{display:grid;justify-items:center;font-size:11px;font-weight:700}.stg .lock{filter:brightness(0);opacity:.35}
+.gb{display:flex;gap:10px;justify-content:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -1070,6 +1092,7 @@ function starsOf(k){return save.stars[k]||0}
 function home(){
   curSubj=null;document.documentElement.style.setProperty('--b1',BALLS[save.ball][0]);
   app.innerHTML=`<div class="bar"><div class="logo">Goal Rush<small>OBBY CUP</small></div><div style="display:grid;gap:8px;justify-items:end"><span class="pill">Coins <b>${save.coins}</b></span><span class="pill">Goals <b>${save.goals}</b></span></div></div>
+  <div class="petpanel"><button class="petbtn" id="petbtn" aria-label="Kicko, tap to say hi">${petSVG(petStage(save.pet.food),petWornOf(),petHungry(),110)}</button><div class="petinfo"><b>Kicko · ${PET_NAMES[petStage(save.pet.food)]}</b><small>${petHungry()?'I am hungry! Play a card to feed me.':petGoal()}</small><div class="pbar"><i style="width:${petStage(save.pet.food)>=4?100:Math.min(100,Math.round((save.pet.food-(PET_AT[petStage(save.pet.food)-1]||0))/(PET_AT[petStage(save.pet.food)]-(PET_AT[petStage(save.pet.food)-1]||0))*100))}%"></i></div><div class="toyrow">${save.pet.toys.map(k=>`<button class="toy" data-t="${k}" aria-pressed="${save.pet.worn===k}" aria-label="${TOYS[k][1]}">${TOYS[k][0]}</button>`).join('')}<button class="toy" id="petq" aria-label="How to raise your pet">?</button></div></div></div>
   <p style="margin:6px 0 0;font-size:18px;font-weight:600">Pick a subject.</p>
   <div class="worlds">${SUBJECTS.map((sj,i)=>{const sk=TREE[sj],done=sk.filter(x=>starsOf(x.id)>0).length;return `<button class="world" style="--c:${['#ff6b35','#9b51e0','#1fa856'][i]}" data-s="${sj}"><h3>${SUBJ_ICON[sj]} ${sj}</h3><p>${done} of ${sk.length} skills started</p><span class="st">${stars(Math.round(sk.reduce((a,x)=>a+starsOf(x.id),0)/sk.length))}</span></button>`}).join('')}</div>
   <h2 style="font-size:20px;margin-bottom:10px">Ball locker</h2>
@@ -1077,6 +1100,8 @@ function home(){
   <p class="lock-note">${(()=>{const n=BALLS.slice(0,6).find(b=>b[3]>save.coins);return (n?`Next ball: ${n[2]} at ${n[3]} coins.`:'You unlocked every coin ball!')+((save.hat||0)<3?` Golden ball: ${save.hat||0} of 3 Hat tricks.`:'')})()}</p>
   <div class="foot"><button class="btn ghost" id="parent">Parent view</button></div>`;
   app.querySelectorAll('.world').forEach(b=>b.onclick=()=>subject(b.dataset.s));
+  $('#petq').onclick=petGuide;$('#petbtn').onclick=()=>{yay();const e=$('#petbtn svg');e.classList.add('happy');setTimeout(()=>e.classList.remove('happy'),900)};
+  app.querySelectorAll('.toy[data-t]').forEach(b=>b.onclick=()=>{save.pet.worn=save.pet.worn===b.dataset.t?null:b.dataset.t;persist();home()});
   app.querySelectorAll('.ballbtn').forEach(b=>b.onclick=()=>{save.ball=+b.dataset.b;persist();home()});
   $('#parent').onclick=parent;
 }
@@ -1141,85 +1166,79 @@ function answer(btn){
     }else{const w=it.why&&it.why[String(val)];if(w&&/unit/i.test(w)){save.slips=(save.slips||0)+1;persist()}m.className='msg bad';m.textContent=w||(r.tries===1?'Not quite. Try another one.':'Hint: '+it.hint)}
   }
 }
-/* ---------- finales (v8): a random mystery bonus round, never a loss ---------- */
-const KEEPER='<div class="keeper" id="keeper"><i class="h"></i><i class="b"></i><i class="a1"></i><i class="a2"></i><i class="l"></i></div>';
-const FIN={aim:'Aim and power',targets:'Target practice',free:'Free kick'};
+/* ---------- pet (v10): every finished card feeds Kicko ---------- */
 const alive=r=>run===r&&!r.done;
-function loopRAF(r,fn){const t0=performance.now();(function f(t){if(!alive(r))return;if(fn(t-t0)!==false)requestAnimationFrame(f)})(t0)}
-const finHead=(title,stars)=>`<div class="skill"><span>Final gate · ${title}</span></div><div class="mult">Your stars ${'★'.repeat(stars)}${'☆'.repeat(3-stars)} · coins ×${stars}</div>`;
-function endFinale(r,stars,bonus,label){
-  if(!alive(r)||r.fin)return;r.fin=1;
-  const gp=(r.ch?8:3)*stars+bonus;save.goals++;r.coins+=gp;save.coins+=gp;
-  if(stars===3){save.hat=(save.hat||0)+1;if(save.hat===3)r.gold=true}
-  beep(520,.2);confetti();if(stars===3)setTimeout(confetti,500);
-  const m=$('#msg');if(m){m.className='msg good';m.textContent=`GOAL! +${gp} coins${label?' · '+label:''}`}
-  setTimeout(()=>{if(alive(r))finish()},1500);
+const PET_AT=[5,20,50,100],PET_NAMES=['Egg','Baby','Kid','Teen','Champion'];
+const PET_FACT=['Eggs keep a baby warm until it is ready.','Babies learn something new every day.','Kids get strong by practicing.','Teens are almost grown up.','A champion never stops learning!'];
+const TOYS={s_add:['🎩','Top hat'],s_sub:['🧢','Cap'],s_pv:['👑','Crown'],s_nl:['🎓','Grad cap'],s_cmp:['🕶️','Shades'],s_money:['💰','Money bag'],s_time:['⌚','Watch'],s_meas:['📏','Ruler'],s_data:['📊','Chart'],s_frac:['🍕','Pizza'],s_story:['📖','Story book'],r_phon:['🎧','Headphones'],r_end:['🎀','Bow'],r_heart:['❤️','Heart'],r_read:['📚','Books'],r_text:['🔎','Magnifier'],r_sent:['💬','Chat bubble']};
+const petStage=f=>PET_AT.filter(t=>f>=t).length;
+function petFix(){const p=save.pet=(save.pet&&typeof save.pet==='object')?save.pet:{};p.food=p.food||0;p.toys=Array.isArray(p.toys)?p.toys:[];p.worn=p.worn||null;p.fed=p.fed||0;p.seenGuide=!!p.seenGuide;return p}
+petFix();
+const petHungry=()=>save.pet.food>0&&Date.now()-save.pet.fed>864e5;
+function petGoal(){const f=save.pet.food,st=petStage(f);if(st>=4)return 'Your pet is a Champion! Keep feeding it.';const need=PET_AT[st]-f;return `${need} more food until ${st===0?'it hatches':'it grows into a '+PET_NAMES[st+1]}.`}
+function petSVG(st,worn,hungry,size=150){
+  const cls=hungry?'pet hungry':'pet';
+  if(st===0)return `<svg class="${cls}" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Pet egg"><g class="wob"><ellipse cx="60" cy="68" rx="34" ry="44" fill="#fff3b0" stroke="#0b1a2b" stroke-width="4"/><circle cx="48" cy="55" r="7" fill="#1fa856"/><circle cx="72" cy="78" r="9" fill="#2d9cdb"/><circle cx="58" cy="90" r="5" fill="#ff6b35"/><circle cx="74" cy="52" r="4" fill="#9b51e0"/></g>${worn?`<text x="60" y="28" font-size="28" text-anchor="middle">${worn}</text>`:''}</svg>`;
+  const s=[0,.62,.78,.92,1][st],col=['','#1fa856','#2fbf71','#2d9cdb','#9b51e0'][st];
+  const spikes=st>=2?[34,46,58,70,82].slice(st>=3?0:1,st>=3?5:4).map(x=>`<polygon points="${x-6},34 ${x},${x===58?12:18} ${x+6},34" fill="#ffd23f" stroke="#0b1a2b" stroke-width="3"/>`).join(''):'';
+  return `<svg class="${cls}" viewBox="0 0 120 130" width="${size}" height="${size*1.08}" role="img" aria-label="Pet ${PET_NAMES[st]}"><g class="bob" transform="translate(60 124) scale(${s}) translate(-60 -124)">
+  ${st>=3?`<path d="M90 96 Q118 96 112 70 Q104 88 88 84Z" fill="${col}" stroke="#0b1a2b" stroke-width="4"/>`:''}
+  <ellipse cx="42" cy="118" rx="13" ry="7" fill="${col}" stroke="#0b1a2b" stroke-width="4"/><ellipse cx="78" cy="118" rx="13" ry="7" fill="${col}" stroke="#0b1a2b" stroke-width="4"/>
+  ${spikes}
+  <ellipse cx="60" cy="80" rx="38" ry="36" fill="${col}" stroke="#0b1a2b" stroke-width="4"/><ellipse cx="60" cy="90" rx="22" ry="22" fill="#fff3b0"/>
+  ${st===4?`<path d="M38 74 H82 L86 106 H34Z" fill="#ff6b35" stroke="#0b1a2b" stroke-width="3"/><text x="60" y="100" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">1</text>`:''}
+  <circle cx="46" cy="62" r="9" fill="#fff" stroke="#0b1a2b" stroke-width="3"/><circle cx="74" cy="62" r="9" fill="#fff" stroke="#0b1a2b" stroke-width="3"/><circle cx="48" cy="63" r="4.5" fill="#0b1a2b"/><circle cx="76" cy="63" r="4.5" fill="#0b1a2b"/>
+  <path d="${hungry?'M50 82 Q60 74 70 82':'M48 78 Q60 90 72 78'}" fill="none" stroke="#0b1a2b" stroke-width="4" stroke-linecap="round"/>
+  ${worn?`<text x="60" y="${st>=2?12:22}" font-size="30" text-anchor="middle">${worn}</text>`:''}</g>${hungry?'<text x="100" y="22" font-size="26">🍎</text>':''}</svg>`;
 }
-function penalty(){
-  const r=run;document.querySelectorAll('.cell').forEach(c=>c.classList.remove('now'));
+function feedPet(r,stars){
+  const p=petFix(),before=petStage(p.food),gain=stars*(r.ch?2:1);
+  p.food+=gain;p.fed=Date.now();
+  const after=petStage(p.food);let toy=null;
+  if(stars===3&&TOYS[r.w.id]&&!p.toys.includes(r.w.id)){p.toys.push(r.w.id);toy=r.w.id;if(!p.worn)p.worn=toy}
+  return{gain,before,after,toy};
+}
+function petFeed(r){
   const fr=r.first/r.n,stars=fr>=.9?3:fr>=.7?2:1;
-  const k=pick(Object.keys(FIN).filter(x=>x!==save.lastFin));save.lastFin=k;
-  $('#card').innerHTML=`<div class="skill"><span>Final gate · Mystery finale</span></div><div class="mystery"><div>${ballSVG(save.ball,90)}</div></div><div class="prompt" id="pr" style="text-align:center">Mystery kick!</div>`;
-  beep(440,.1);setTimeout(()=>beep(660,.12),160);
-  setTimeout(()=>{if(!alive(r))return;const e=$('#pr');if(e)e.textContent=FIN[k]+'!';beep(880,.15)},1100);
-  setTimeout(()=>{if(alive(r))({aim:finAim,targets:finTargets,free:finFree})[k](r,stars)},1900);
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('now'));
+  r.fin=1;const gp=(r.ch?8:3)*stars;r.coins+=gp;save.coins+=gp;
+  if(stars===3){save.hat=(save.hat||0)+1;if(save.hat===3)r.gold=true}
+  const was=petStage(save.pet.food),res=feedPet(r,stars);r.pet=res;
+  persist();
+  const food=Array.from({length:res.gain},(_,i)=>`<i class="fd" style="animation-delay:${i*.35}s;left:${20+(i*37)%60}%">🍎</i>`).join('');
+  $('#card').innerHTML=`<div class="skill"><span>Final gate · Feed Kicko</span><button class="btn ghost" id="pq" aria-label="How to raise your pet">?</button></div>
+  <div class="petstage" id="pst">${food}<div id="pv">${petSVG(was,petWornOf(),false,170)}</div></div>
+  <div class="prompt" id="pr" style="text-align:center">Kicko is hungry!</div><div class="mult" id="pg"></div>`;
+  $('#pq').onclick=()=>petGuide();
+  beep(440,.1);
+  const T=res.gain*350+700;
+  setTimeout(()=>{if(!alive(r))return;yay();$('#pr').textContent=`Yum! +${res.gain} food`},T);
+  setTimeout(()=>{if(!alive(r))return;
+    if(res.after>res.before){$('#pv').innerHTML=petSVG(res.after,petWornOf(),false,170);confetti();beep(523,.15);setTimeout(()=>beep(784,.25),150);
+      $('#pr').textContent=res.before===0?'Your egg hatched! 🎉':`Kicko grew into a ${PET_NAMES[res.after]}! 🎉`}
+    if(res.toy){const t=TOYS[res.toy];$('#pr').textContent+=` New item: ${t[0]} ${t[1]}!`}
+    $('#pg').textContent=petGoal()+` · +${gp} coins`;
+    $('#pv').firstElementChild.classList.add('happy');
+    const b=document.createElement('button');b.className='btn hot';b.textContent='Continue';b.style.marginTop='12px';b.onclick=()=>{if(alive(r))finish()};$('#card').appendChild(b);
+    if(!save.pet.seenGuide){save.pet.seenGuide=true;persist();setTimeout(petGuide,900)}
+  },T+900);
 }
-function finAim(r,stars){
-  $('#card').innerHTML=finHead('Aim and power',stars)+`<div class="prompt" id="pr">Tap LOCK to stop the target on the goal.</div>
-  <div class="pen" id="pen"><div class="net"></div>${KEEPER}<div class="xh" id="xh"></div><div class="pball" id="pball">${ballSVG(save.ball,34)}</div></div>
-  <div class="power" id="pw" style="visibility:hidden"><i id="pwi"></i></div>
-  <button class="btn hot" id="go" style="width:100%">LOCK AIM</button><div class="msg" id="msg"></div>`;
-  const xh=$('#xh'),pwi=$('#pwi'),go=$('#go');let stage=0,x=50,y=44,p=50;
-  loopRAF(r,t=>{if(stage===0){x=50+34*Math.sin(t/650);y=44+16*Math.sin(t/430+1);xh.style.left=x+'%';xh.style.top=y+'%'}
-    else if(stage===1){p=50+50*Math.sin(t/330);pwi.style.left=p+'%'}else return false});
-  go.onclick=()=>{
-    if(stage===0){stage=1;$('#pw').style.visibility='visible';$('#pr').textContent='Now stop the white line in the green!';go.textContent='KICK!';beep(520,.08)}
-    else if(stage===1){stage=2;go.disabled=true;const off=Math.abs(p-50),bonus=off<9?2:off<22?1:0,label=off<9?'Perfect power!':off<22?'Good power!':'';
-      const B=$('#pball'),K=$('#keeper'),left=x<50;
-      B.style.left=`calc(${x}% - 17px)`;B.style.bottom=`${230*(1-y/100)-17}px`;B.style.transform='scale(.7) rotate(300deg)';
-      K.style.left=`calc(${left?80:20}% - 22px)`;K.style.transform=`rotate(${left?30:-30}deg)`;
-      setTimeout(()=>endFinale(r,stars,bonus,label),650)}};
+function petWornOf(){const p=save.pet;return p.worn&&TOYS[p.worn]?TOYS[p.worn][0]:''}
+function petGuide(){
+  if(document.getElementById('guide'))return;
+  const f=save.pet.food,st=petStage(f);
+  const pages=[
+   ['Finish a card to earn food 🍎','Every time you finish a card, Kicko eats. Three stars gives the most food. Challenge cards give double!','<div style="font-size:70px">🍎🍎🍎</div>'],
+   ['Feed Kicko to help it grow','Food makes Kicko grow. Look at the 5 stages:','<div class="stg">'+PET_NAMES.map((n,i)=>`<div class="${i<=st?'':'lock'}">${petSVG(i,'',false,52)}<small>${n}<br>${i?PET_AT[i-1]+' 🍎':'start'}</small></div>`).join('')+'</div>'],
+   ['Three stars = a new item','Get 3 stars on a skill and Kicko gets a hat or toy to wear. Tap it on the home screen!','<div style="font-size:60px">🎩 👑 🎓 📏</div>'],
+   ['Come back every day','If Kicko waits a day, it gets hungry. It never gets sad. A card feeds it right up!','<div style="font-size:60px">🍎 ➜ 😊</div>'],
+   ['Learning makes Kicko strong 💪','Every question you answer helps you grow too. You and Kicko get smarter together!','<div style="font-size:60px">🧠 ＋ 🦖</div>']];
+  let i=0;const o=document.createElement('div');o.id='guide';o.className='guide';document.body.appendChild(o);
+  const draw=()=>{const p=pages[i];o.innerHTML=`<div class="gc"><div class="gh">${i+1} of ${pages.length}</div><h2>${p[0]}</h2><div class="gp">${p[2]}</div><p>${p[1]}</p><div class="gb"><button class="btn ghost" id="gs" aria-label="Read aloud">🔊</button>${i?'<button class="btn ghost" id="gprev">Back</button>':''}<button class="btn hot" id="gnext">${i<pages.length-1?'Next':'Got it!'}</button></div></div>`;
+    $('#gs').onclick=()=>say(p[0]+'. '+p[1]);$('#gnext').onclick=()=>{if(i<pages.length-1){i++;draw()}else{o.remove();try{speechSynthesis.cancel()}catch(e){}}};const b=$('#gprev');if(b)b.onclick=()=>{i--;draw()}};
+  draw();
 }
-function finTargets(r,stars){
-  $('#card').innerHTML=finHead('Target practice',stars)+`<div class="prompt" id="pr">Tap the targets! <b id="tm">12</b>s <span id="hc"></span></div>
-  <div class="pen" id="pen"><div class="net"></div>${KEEPER}<div class="pball" id="pball">${ballSVG(save.ball,34)}</div></div><div class="msg" id="msg"></div>`;
-  let hits=0,left=12,cur=null,tid=null;const pen=$('#pen');
-  function spawn(){if(!alive(r)||left<=0)return;if(cur)cur.remove();const t=document.createElement('button');t.className='tgt';t.setAttribute('aria-label','Target');
-    t.style.left=rnd(14,86)+'%';t.style.top=rnd(26,66)+'%';
-    t.onpointerdown=e=>{e.preventDefault();if(t.dead||left<=0)return;t.dead=true;clearTimeout(tid);hits++;$('#hc').textContent='· '+hits+' hit'+(hits>1?'s':'');beep(500+hits*40,.1);
-      const B=$('#pball');B.style.left=`calc(${t.style.left} - 17px)`;B.style.bottom=`${230*(1-parseFloat(t.style.top)/100)-17}px`;B.style.transform='scale(.7) rotate(200deg)';
-      setTimeout(()=>{B.style.left='calc(50% - 17px)';B.style.bottom='8px';B.style.transform=''},250);
-      t.textContent='✔';t.style.background='#1fa856';setTimeout(spawn,220)};
-    pen.appendChild(t);cur=t;clearTimeout(tid);tid=setTimeout(spawn,1700)}
-  const iv=setInterval(()=>{if(!alive(r)){clearInterval(iv);clearTimeout(tid);return}left--;const e=$('#tm');if(e)e.textContent=Math.max(left,0);
-    if(left<=0){clearInterval(iv);clearTimeout(tid);if(cur)cur.remove();const bonus=Math.min(5,hits),B=$('#pball'),K=$('#keeper');
-      B.style.left='calc(70% - 17px)';B.style.bottom='96px';B.style.transform='scale(.7) rotate(300deg)';K.style.left='calc(18% - 22px)';K.style.transform='rotate(-30deg)';
-      setTimeout(()=>endFinale(r,stars,bonus,hits+' target'+(hits===1?'':'s')+'!'),600)}},1000);
-  spawn();
-}
-function finFree(r,stars){
-  $('#card').innerHTML=finHead('Free kick',stars)+`<div class="prompt" id="pr">Swipe up from the ball to bend it over the wall!</div>
-  <div class="pen" id="pen" style="touch-action:none"><div class="net"></div><div style="position:absolute;inset:0;pointer-events:none">${KEEPER.replace('class="keeper"','class="keeper" style="top:20%"')}</div><div class="wall"><i></i><i></i><i></i><i></i></div>
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path id="aimp" d="" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>
-  <div class="pball" id="pball">${ballSVG(save.ball,34)}</div></div>
-  <button class="btn" id="auto" style="width:100%;margin-top:8px">Just kick it</button><div class="msg" id="msg"></div>`;
-  const pen=$('#pen'),B=$('#pball');let sx=null,sy=null,shot=false;
-  pen.onpointerdown=e=>{if(shot)return;sx=e.clientX;sy=e.clientY;try{pen.setPointerCapture(e.pointerId)}catch(_){}};
-  pen.onpointermove=e=>{if(sx==null||shot)return;const b=pen.getBoundingClientRect();$('#aimp').setAttribute('d',`M50 88 L${50+(e.clientX-sx)/b.width*100} ${88+(e.clientY-sy)/b.height*100}`)};
-  pen.onpointerup=e=>{if(sx==null||shot)return;const b=pen.getBoundingClientRect(),ddx=(e.clientX-sx)/b.width*100,ddy=(e.clientY-sy)/b.height*100;sx=null;$('#aimp').setAttribute('d','');
-    if(Math.hypot(ddx,ddy)<8||ddy>-5){$('#pr').textContent='Swipe up from the ball, then let go!';return}kick(ddx,ddy)};
-  $('#auto').onclick=()=>kick(rnd(-34,34),-rnd(25,40));
-  function kick(ddx,ddy){
-    if(shot)return;shot=true;$('#auto').disabled=true;
-    const cx=Math.max(-34,Math.min(34,ddx*.9)),tx=50+cx,ty=Math.max(26,Math.min(60,60+ddy*.45)),L=tx<50;
-    const K=$('#keeper');K.style.left=`calc(${L?80:20}% - 22px)`;K.style.transform=`rotate(${L?30:-30}deg)`;
-    B.style.transition='none';B.style.bottom='auto';B.style.top='calc(88% - 17px)';
-    loopRAF(r,t=>{const u=Math.min(t/900,1),m=1-u;
-      const X=m*m*50+2*m*u*(50-cx*.6)+u*u*tx,Y=m*m*88+2*m*u*38+u*u*ty;
-      B.style.left=`calc(${X}% - 17px)`;B.style.top=`calc(${Y}% - 17px)`;B.style.transform=`scale(${(1+.7*Math.sin(Math.PI*u))*(1-.35*u)}) rotate(${u*600}deg)`;
-      if(u>=1){const top=Math.abs(cx)>22&&ty<40,bonus=top?2:Math.abs(cx)>12?1:0;endFinale(r,stars,bonus,top?'Top corner!':bonus?'Nice bend!':'');return false}});
-  }
-}
+function penalty(){petFeed(run)}
 function finish(){
   const r=run;if(r.done)return;r.done=true;const fr=r.first/r.n,stars=fr>=.9?3:fr>=.7?2:1;
   if(stars>(save.stars[r.w.id]||0))save.stars[r.w.id]=stars;
@@ -1230,7 +1249,7 @@ function finish(){
   const unlocked=BALLS.filter(b=>b[3]>save.coins-r.coins&&b[3]<=save.coins).map(b=>b[2]);
   persist();
   app.innerHTML=`<div class="card result"><h2 style="font-size:30px;color:#ff6b35">${stars===3?'Hat trick!':stars===2?'Great game!':'Full time!'}</h2><div class="stars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}">★</i>`).join('')}</div>
-  <p style="font-size:20px;font-weight:600;margin:4px 0">${r.first} of ${r.n} right on the first try</p><p style="margin:4px 0;font-weight:600">+${r.coins} coins</p>
+  <p style="font-size:20px;font-weight:600;margin:4px 0">${r.first} of ${r.n} right on the first try</p><p style="margin:4px 0;font-weight:600">+${r.coins} coins${r.pet?` · +${r.pet.gain} food`:''}</p>${r.pet?`<div style="margin:6px 0">${petSVG(r.pet.after,petWornOf(),false,90)}<div style="font-size:15px">${petGoal()}</div></div>`:''}
   ${ups.map(u=>`<div class="up">${u}</div>`).join('')}${unlocked.map(u=>`<div class="up">New ball unlocked: ${u}!</div>`).join('')}${r.gold?'<div class="up">New ball unlocked: Golden! 3 Hat tricks!</div>':''}
   <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn hot" id="again">Play again</button><button class="btn" id="hm">Home</button></div></div>`;
   $('#again').onclick=()=>startRun(r.id,r.ch);$('#hm').onclick=()=>curSubj?subject(curSubj):home();if(stars===3)confetti();
@@ -1254,6 +1273,7 @@ function parent(){
   const miss=save.log.slice().reverse().flatMap(l=>(l.miss||[]).filter(m=>CAT[m.s]&&CAT[m.s][0]===pvTab).map(m=>({...m,t:l.t}))).slice(0,8);
   const hist=save.log.slice().reverse().filter(l=>Object.keys(l.s||{}).some(k=>CAT[k]&&CAT[k][0]===pvTab)).slice(0,10);
   app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:22px">Parent view</h2><span></span></div>
+  <p style="margin:6px 0;font-weight:600">Pet Kicko: ${PET_NAMES[petStage(save.pet.food)]}, ${save.pet.food} food, ${save.pet.toys.length} items.</p>
   <div class="locker" style="margin-bottom:12px">${SUBJECTS.map(x=>`<button class="btn ${x===pvTab?'':'ghost'}" data-t="${x}" style="padding:10px 18px;font-size:16px">${x}</button>`).join('')}</div>
   <div class="up"><b>Doing well:</b> ${list(strong)}<br><b>Needs practice:</b> ${list(weak)}${save.slips?`<br><b>Unit slips:</b> ${save.slips} time${save.slips>1?'s':''} the number was right but the unit (in or cm) was wrong. Say: look at the word on the ruler.`:''}</div>
   <table><tr><th>Skill</th><th>Level</th><th>Tries</th><th>First-try</th><th>Last runs</th></tr>${rows}</table>
