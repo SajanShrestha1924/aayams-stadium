@@ -66,11 +66,13 @@ The full backlog is in `docs/learning-library.md`.
 Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encouraging, with no timers that punish and no shaming for wrong answers. The audience is a 7-year-old, so keep reading load low and use pictures where possible.
 
 
-## Pet Kicko (v11; coins and balls removed)
+## Pet Kicko (v12: treehouse world after Champion; coins and balls removed in v11)
 - Finishing a game calls `penalty()` → `petFeed(r)`: Kicko eats 1 food (Challenge 2), `save.goals++` counts games. Never a loss. Kids see "games", not "cards".
 - No coins, no ball locker, no Golden ball. Old `coins`, `ball`, `hat` fields stay in saves but nothing reads them. Run header shows "Right N" (first-try count).
 - `save.pet={food,toys,worn,fed,seenGuide,v}`. `petFix()` migrates (v11 maps old food scale 5/20/50/100 to the matching stage). Stages by `PET_AT=[2,6,14,30]`: Egg, Baby, Kid, Teen, Champion.
 - `petSVG(stage,worn,hungry,size)`, `appleSVG`, `petBar` (one block per game until next stage), `petGoal` ("Play N more games to hatch me!").
 - 3 stars on a skill gives that skill's item (`TOYS`, emoji for now); tap to wear on home. Hungry after 24h, never sad.
 - `petGuide()` is the tap-to-learn overlay (? button, X close, tap outside; auto-shows once).
-- sw VERSION is `goalrush-v11`.
+- After Champion, games give building pieces (`save.world={pieces,spots}`, `worldFix()`), not food. 5 spots (`WSPOTS`: house, garden, swing, slide, goal), 3 levels each, costs `WCOST=[2,3,4]`. `petFeed` branches to `worldFeed` when `res.world`; `worldPanel` is the pick-a-spot UI (with Surprise me), `worldScreen` is reachable from the home pet panel ("Treehouse" button). `worldSVG`/`spotSVG` draw the scene (inline SVG, SMIL). `petBar`/`petGoal` switch to `worldBar`/`worldGoal` at Champion.
+- Not built: unlocking spots through skills, moving pieces.
+- sw VERSION is `goalrush-v12`.

@@ -158,6 +158,12 @@ td.lv{letter-spacing:3px;color:var(--hot)}
 .segs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.segs i{width:22px;height:16px;border-radius:6px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25)}.segs i.on{background:var(--lamp);border-color:#fff3b0}
 .segs .nx{margin-left:6px;filter:brightness(0);opacity:.4;line-height:0}
 #rc.pop{display:inline-block;animation:popn .5s}@keyframes popn{40%{transform:scale(1.6)}}
+.wld{position:relative}.wld svg{width:100%;height:auto;display:block}
+.wk{position:absolute;bottom:3%;left:12%;animation:wander 14s ease-in-out infinite alternate}
+@keyframes wander{to{left:66%}}
+.sp.built{animation:buildp .9s}@keyframes buildp{30%{transform:scale(1.12);transform-box:fill-box;transform-origin:50% 100%}}
+.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.spb{display:grid;gap:2px;padding:10px 6px;font-size:17px}.spb small{font-size:13px;opacity:.85}
+.segs .nx2{margin-left:6px;line-height:0}
 </style>
 </head>
 <body>
@@ -1096,12 +1102,12 @@ function starsOf(k){return save.stars[k]||0}
 function home(){
   curSubj=null;
   app.innerHTML=`<div class="bar"><div class="logo">Goal Rush<small>OBBY CUP</small></div></div>
-  <div class="petpanel"><button class="petbtn" id="petbtn" aria-label="Kicko, tap to say hi">${petSVG(petStage(save.pet.food),petWornOf(),petHungry(),110)}</button><div class="petinfo"><b>Kicko · ${PET_NAMES[petStage(save.pet.food)]}</b><small>${petHungry()?'I am hungry! Play a game to feed me.':petGoal()}</small>${petBar(26)}<div class="toyrow">${save.pet.toys.map(k=>`<button class="toy" data-t="${k}" aria-pressed="${save.pet.worn===k}" aria-label="${TOYS[k][1]}">${TOYS[k][0]}</button>`).join('')}<button class="toy" id="petq" aria-label="How to raise your pet">?</button></div></div></div>
+  <div class="petpanel"><button class="petbtn" id="petbtn" aria-label="Kicko, tap to say hi">${petSVG(petStage(save.pet.food),petWornOf(),petHungry(),110)}</button><div class="petinfo"><b>Kicko · ${PET_NAMES[petStage(save.pet.food)]}</b><small>${petHungry()?'I am hungry! Play a game to feed me.':petGoal()}</small>${petBar(26)}<div class="toyrow">${save.pet.toys.map(k=>`<button class="toy" data-t="${k}" aria-pressed="${save.pet.worn===k}" aria-label="${TOYS[k][1]}">${TOYS[k][0]}</button>`).join('')}${petStage(save.pet.food)>=4?'<button class="toy" id="wbtn" style="width:auto;padding:0 12px;font:600 15px var(--body,inherit)">Treehouse</button>':''}<button class="toy" id="petq" aria-label="How to raise your pet">?</button></div></div></div>
   <p style="margin:6px 0 0;font-size:18px;font-weight:600">Pick a subject.</p>
   <div class="worlds">${SUBJECTS.map((sj,i)=>{const sk=TREE[sj],done=sk.filter(x=>starsOf(x.id)>0).length;return `<button class="world" style="--c:${['#ff6b35','#9b51e0','#1fa856'][i]}" data-s="${sj}"><h3>${SUBJ_ICON[sj]} ${sj}</h3><p>${done} of ${sk.length} skills started</p><span class="st">${stars(Math.round(sk.reduce((a,x)=>a+starsOf(x.id),0)/sk.length))}</span></button>`}).join('')}</div>
   <div class="foot"><button class="btn ghost" id="parent">Parent view</button></div>`;
   app.querySelectorAll('.world').forEach(b=>b.onclick=()=>subject(b.dataset.s));
-  $('#petq').onclick=petGuide;$('#petbtn').onclick=()=>{yay();const e=$('#petbtn svg');e.classList.add('happy');setTimeout(()=>e.classList.remove('happy'),900)};
+  $('#petq').onclick=petGuide;const wb=$('#wbtn');if(wb)wb.onclick=worldScreen;$('#petbtn').onclick=()=>{yay();const e=$('#petbtn svg');e.classList.add('happy');setTimeout(()=>e.classList.remove('happy'),900)};
   app.querySelectorAll('.toy[data-t]').forEach(b=>b.onclick=()=>{save.pet.worn=save.pet.worn===b.dataset.t?null:b.dataset.t;persist();home()});
   $('#parent').onclick=parent;
 }
@@ -1168,16 +1174,18 @@ function answer(btn){
 }
 /* ---------- pet (v10): every finished card feeds Kicko ---------- */
 const alive=r=>run===r&&!r.done;
+const WSPOTS=[['house','Treehouse'],['garden','Garden'],['swing','Swing'],['slide','Slide'],['goal','Mini goal']],WCOST=[2,3,4];
 const PET_AT=[2,6,14,30],PET_NAMES=['Egg','Baby','Kid','Teen','Champion'];
 const PET_FACT=['Eggs keep a baby warm until it is ready.','Babies learn something new every day.','Kids get strong by practicing.','Teens are almost grown up.','A champion never stops learning!'];
 const TOYS={s_add:['🎩','Top hat'],s_sub:['🧢','Cap'],s_pv:['👑','Crown'],s_nl:['🎓','Grad cap'],s_cmp:['🕶️','Shades'],s_money:['💰','Money bag'],s_time:['⌚','Watch'],s_meas:['📏','Ruler'],s_data:['📊','Chart'],s_frac:['🍕','Pizza'],s_story:['📖','Story book'],r_phon:['🎧','Headphones'],r_end:['🎀','Bow'],r_heart:['❤️','Heart'],r_read:['📚','Books'],r_text:['🔎','Magnifier'],r_sent:['💬','Chat bubble']};
 const petStage=f=>PET_AT.filter(t=>f>=t).length;
-function petFix(){const p=save.pet=(save.pet&&typeof save.pet==='object')?save.pet:{};p.food=p.food||0;p.toys=Array.isArray(p.toys)?p.toys:[];p.worn=p.worn||null;p.fed=p.fed||0;p.seenGuide=!!p.seenGuide;if(p.v!==11){const old=[5,20,50,100],st=old.filter(t=>p.food>=t).length;p.food=st?PET_AT[st-1]:Math.min(p.food,1);p.v=11}return p}
+function petFix(){const p=save.pet=(save.pet&&typeof save.pet==='object')?save.pet:{};p.food=p.food||0;p.toys=Array.isArray(p.toys)?p.toys:[];p.worn=p.worn||null;p.fed=p.fed||0;p.seenGuide=!!p.seenGuide;if(p.v!==11){const old=[5,20,50,100],st=old.filter(t=>p.food>=t).length;p.food=st?PET_AT[st-1]:Math.min(p.food,1);p.v=11}worldFix();return p}
+function worldFix(){const w=save.world=(save.world&&typeof save.world==='object')?save.world:{};w.pieces=w.pieces||0;w.spots=(w.spots&&typeof w.spots==='object')?w.spots:{};WSPOTS.forEach(([id])=>{w.spots[id]=Math.max(0,Math.min(3,w.spots[id]|0))});return w}
 const appleSVG=(z=24)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true" style="vertical-align:middle"><path d="M12 7 Q4 4 3.5 13 Q4 22 12 21 Q20 22 20.5 13 Q20 4 12 7Z" fill="#e63946" stroke="#0b1a2b" stroke-width="2"/><path d="M12 7 Q12 3 15 2" fill="none" stroke="#0b1a2b" stroke-width="2"/><ellipse cx="16" cy="4" rx="3" ry="1.6" fill="#1fa856"/></svg>`;
 petFix();
 const petHungry=()=>save.pet.food>0&&Date.now()-save.pet.fed>864e5;
-function petGoal(){const f=save.pet.food,st=petStage(f);if(st>=4)return 'I am a Champion! Keep playing with me!';const need=PET_AT[st]-f;return `Play ${need} more game${need>1?'s':''} ${st===0?'to hatch me!':'to help me grow!'}`}
-function petBar(sz=26){const f=save.pet.food,st=petStage(f);if(st>=4)return '';const a=PET_AT[st-1]||0,b=PET_AT[st],n=b-a,done=f-a;
+function petGoal(){const f=save.pet.food,st=petStage(f);if(st>=4)return worldGoal();const need=PET_AT[st]-f;return `Play ${need} more game${need>1?'s':''} ${st===0?'to hatch me!':'to help me grow!'}`}
+function petBar(sz=26){const f=save.pet.food,st=petStage(f);if(st>=4)return worldBar();const a=PET_AT[st-1]||0,b=PET_AT[st],n=b-a,done=f-a;
   return `<div class="segs" aria-label="${done} of ${n} games">${Array.from({length:n},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}<span class="nx">${petSVG(st+1,'',false,sz)}</span></div>`}
 function petSVG(st,worn,hungry,size=150){
   const cls=hungry?'pet hungry':'pet';
@@ -1196,10 +1204,10 @@ function petSVG(st,worn,hungry,size=150){
 }
 function feedPet(r,stars){
   const p=petFix(),before=petStage(p.food),gain=r.ch?2:1;
-  p.food+=gain;p.fed=Date.now();
+  const world=before>=4;p.fed=Date.now();if(world)worldFix().pieces+=gain;else p.food+=gain;
   const after=petStage(p.food);let toy=null;
   if(stars===3&&TOYS[r.w.id]&&!p.toys.includes(r.w.id)){p.toys.push(r.w.id);toy=r.w.id;if(!p.worn)p.worn=toy}
-  return{gain,before,after,toy};
+  return{gain,before,after,toy,world};
 }
 function petFeed(r){
   const fr=r.first/r.n,stars=fr>=.9?3:fr>=.7?2:1;
@@ -1207,6 +1215,7 @@ function petFeed(r){
   r.fin=1;save.goals++;
   const was=petStage(save.pet.food),res=feedPet(r,stars);r.pet=res;
   persist();
+  if(res.world)return worldFeed(r,res);
   const food=Array.from({length:res.gain},(_,i)=>`<i class="fd" style="animation-delay:${i*.35}s;left:${30+(i*37)%40}%">${appleSVG(34)}</i>`).join('');
   $('#card').innerHTML=`<div class="skill"><span>Final gate · Feed Kicko</span><button class="btn ghost" id="pq" aria-label="How to raise your pet">?</button></div>
   <div class="petstage" id="pst">${food}<div id="pv">${petSVG(was,petWornOf(),false,170)}</div></div>
@@ -1226,6 +1235,72 @@ function petFeed(r){
   },T+900);
 }
 function petWornOf(){const p=save.pet;return p.worn&&TOYS[p.worn]?TOYS[p.worn][0]:''}
+/* ---------- Kicko's treehouse world (v12): after Champion, games earn building pieces ---------- */
+const plankSVG=(z=24)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true" style="vertical-align:middle"><rect x="2" y="6" width="20" height="6" rx="1.5" fill="#c98a4b" stroke="#0b1a2b" stroke-width="2"/><rect x="2" y="13" width="20" height="6" rx="1.5" fill="#a86a32" stroke="#0b1a2b" stroke-width="2"/></svg>`;
+const wDone=()=>WSPOTS.every(([id])=>save.world.spots[id]>=3);
+const wNext=()=>{const c=WSPOTS.filter(([id])=>save.world.spots[id]<3).map(([id])=>WCOST[save.world.spots[id]]);return c.length?Math.min(...c):0};
+function worldGoal(){worldFix();if(wDone())return 'My treehouse is finished! 🎉';const n=wNext()-save.world.pieces;return n<=0?'Tap Treehouse to build!':`Play ${n} more game${n>1?'s':''} to build!`}
+function worldBar(){worldFix();if(wDone())return '';const n=wNext(),d=Math.min(save.world.pieces,n);return `<div class="segs" aria-label="${d} of ${n} games">${Array.from({length:n},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}<span class="nx2">${plankSVG(26)}</span></div>`}
+function spotSVG(id,l){
+  const D=l===0,o=D?' fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".4"':'',L1=Math.max(l,1);
+  const st='stroke="#0b1a2b" stroke-width="3"';
+  if(id==='house'){let g=`<rect x="108" y="100" width="84" height="9" rx="2" ${D?o:`fill="#8b5a2b" ${st}`}/>`;
+    if(l>=1)g+=`<rect x="116" y="109" width="6" height="26" fill="#8b5a2b"/><rect x="178" y="109" width="6" height="26" fill="#8b5a2b"/>`;
+    if(l>=2)g+=`<rect x="118" y="62" width="64" height="38" fill="#e0a96d" ${st}/><polygon points="108,64 150,34 192,64" fill="#c0392b" ${st}/><rect x="142" y="76" width="16" height="24" rx="3" fill="#7a4a1f" ${st}/><rect x="124" y="72" width="12" height="12" fill="#bfe6ff" ${st}/><rect x="164" y="72" width="12" height="12" fill="#bfe6ff" ${st}/>`;
+    if(l>=3)g+=`<line x1="150" y1="34" x2="150" y2="12" stroke="#0b1a2b" stroke-width="3"/><polygon points="150,12 172,19 150,26" fill="#ffd23f" ${st}/><path d="M108 66 Q150 92 192 66" fill="none" stroke="#0b1a2b" stroke-width="2"/>${[122,150,178].map((x,i)=>`<circle cx="${x}" cy="${[78,84,78][i]}" r="4" fill="#ffd23f"><animate attributeName="opacity" values="1;.3;1" dur="${1.2+i*.3}s" repeatCount="indefinite"/></circle>`).join('')}`;
+    return g}
+  if(id==='garden'){let g='';if(D)return `<path d="M28 276 q10-20 20 0 M52 276 q10-20 20 0" ${o}/>`;
+    g+=[34,58,82].map(x=>`<path d="M${x} 282 v-16 M${x} 270 q-8-4-9-10 M${x} 270 q8-4 9-10" fill="none" stroke="#1fa856" stroke-width="4" stroke-linecap="round"/>`).join('');
+    if(l>=2)g+=[34,58,82].map((x,i)=>`<circle cx="${x}" cy="258" r="7" fill="${['#ff6b9d','#ffd23f','#9b51e0'][i]}" ${st.replace('3','2')}/>`).join('');
+    if(l>=3)g+=`<rect x="96" y="238" width="9" height="44" fill="#8b5a2b"/><circle cx="100" cy="228" r="24" fill="#2fbf71" ${st}/>${[[90,224],[108,232],[100,214]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#e63946"/>`).join('')}`;
+    return g}
+  if(id==='swing'){if(D)return `<line x1="222" y1="152" x2="222" y2="206" ${o}/><line x1="248" y1="152" x2="248" y2="206" ${o}/>`;
+    let g=`<line x1="222" y1="152" x2="222" y2="${l>=2?204:190}" stroke="#0b1a2b" stroke-width="3"/><line x1="248" y1="152" x2="248" y2="${l>=2?204:190}" stroke="#0b1a2b" stroke-width="3"/>`;
+    if(l>=2)g+=`<g><rect x="216" y="204" width="38" height="8" rx="3" fill="#ffd23f" ${st}/><animateTransform attributeName="transform" type="rotate" values="-8 235 152;8 235 152;-8 235 152" dur="2.4s" repeatCount="indefinite"/></g>`;
+    if(l>=3)g+=`<g><line x1="262" y1="152" x2="262" y2="204" stroke="#0b1a2b" stroke-width="3"/><line x1="288" y1="152" x2="288" y2="204" stroke="#0b1a2b" stroke-width="3"/><rect x="256" y="204" width="38" height="8" rx="3" fill="#ff6b35" ${st}/><animateTransform attributeName="transform" type="rotate" values="8 275 152;-8 275 152;8 275 152" dur="2.4s" repeatCount="indefinite"/></g>`;
+    return g}
+  if(id==='slide'){if(D)return `<rect x="262" y="214" width="20" height="68" ${o}/>`;
+    let g=`<rect x="262" y="214" width="20" height="68" fill="#2d9cdb" ${st}/><rect x="256" y="208" width="32" height="8" fill="#9b51e0" ${st}/>`;
+    if(l===2)g+=`<polygon points="260,214 260,226 206,282 206,270" fill="#ffd23f" ${st}/>`;
+    if(l>=3)g+=`<path d="M260 220 q-30 6 -20 24 q10 16 -26 38" fill="none" stroke="#0b1a2b" stroke-width="16" stroke-linecap="round"/><path d="M260 220 q-30 6 -20 24 q10 16 -26 38" fill="none" stroke="#ff6b35" stroke-width="10" stroke-linecap="round"/><line x1="272" y1="208" x2="272" y2="190" stroke="#0b1a2b" stroke-width="3"/><polygon points="272,190 288,196 272,202" fill="#ffd23f"/>`;
+    return g}
+  if(id==='goal'){if(D)return `<path d="M132 282 V248 H188 V282" ${o}/>`;
+    let g=`<path d="M132 282 V248 H188 V282" fill="none" stroke="#fff" stroke-width="5"/>`;
+    if(l>=2)g+=`<path d="M138 250 V280 M146 250 V280 M154 250 V280 M162 250 V280 M170 250 V280 M178 250 V280 M134 258 H186 M134 268 H186" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="206" cy="276" r="8" fill="#fff" ${st.replace('3','2')}/>`;
+    if(l>=3)g+=`<rect x="196" y="236" width="1" height="1" fill="none"/><rect x="104" y="222" width="42" height="22" rx="4" fill="#0b1a2b" stroke="#ffd23f" stroke-width="2"/><text x="125" y="238" font-size="14" font-weight="800" text-anchor="middle" fill="#ffd23f">GOAL</text><line x1="125" y1="244" x2="125" y2="276" stroke="#0b1a2b" stroke-width="3"/>`;
+    return g}
+  return '';
+}
+function worldSVG(sp,kick=true){
+  worldFix();const sps=sp||save.world.spots;
+  return `<div class="wld"><svg viewBox="0 0 300 300" role="img" aria-label="Kicko's treehouse world"><rect width="300" height="300" rx="18" fill="#7fc8f8"/><circle cx="40" cy="38" r="18" fill="#ffd23f"/><ellipse cx="220" cy="40" rx="30" ry="12" fill="#fff" opacity=".8"/><rect y="270" width="300" height="30" fill="#1c8c4e"/>
+  <rect x="136" y="110" width="28" height="164" fill="#8b5a2b" stroke="#0b1a2b" stroke-width="3"/><rect x="164" y="140" width="110" height="12" rx="5" fill="#8b5a2b" stroke="#0b1a2b" stroke-width="3"/>
+  <circle cx="100" cy="80" r="46" fill="#2fbf71" stroke="#0b1a2b" stroke-width="3"/><circle cx="200" cy="76" r="48" fill="#27a862" stroke="#0b1a2b" stroke-width="3"/><circle cx="150" cy="48" r="44" fill="#2fbf71" stroke="#0b1a2b" stroke-width="3"/>
+  ${WSPOTS.map(([id])=>`<g class="sp" id="sp-${id}">${spotSVG(id,sps[id])}</g>`).join('')}</svg>${kick?`<div class="wk">${petSVG(4,petWornOf(),false,56)}</div>`:''}</div>`;
+}
+function buildSpot(id){const w=worldFix(),l=w.spots[id];if(l>=3||w.pieces<WCOST[l])return false;w.pieces-=WCOST[l];w.spots[id]=l+1;persist();return true}
+function worldPanel(el,scene,after){
+  const w=worldFix(),opts=WSPOTS.filter(([id])=>w.spots[id]<3&&w.pieces>=WCOST[w.spots[id]]);
+  const mine=`<div class="mult">${plankSVG(20)} × ${w.pieces}</div>`;
+  if(wDone()){el.innerHTML=`<div class="up">Kicko's treehouse is finished! 🎉</div>`;return}
+  if(!opts.length){el.innerHTML=mine+`<div class="mult">${worldGoal()}</div>`;return}
+  el.innerHTML=mine+`<div class="prompt" style="text-align:center;font-size:20px">Pick a spot to build!</div><div class="spgrid">${opts.map(([id,nm])=>`<button class="btn spb" data-s="${id}">${nm}<small>${WCOST[w.spots[id]]} pieces</small></button>`).join('')}</div><button class="btn ghost" id="sur" style="margin-top:8px">Surprise me</button>`;
+  const go=id=>{if(!buildSpot(id))return;beep(523,.15);setTimeout(()=>beep(784,.2),140);confetti();scene.innerHTML=worldSVG();const g=scene.querySelector('#sp-'+id);if(g)g.classList.add('built');worldPanel(el,scene,after);if(after)after()};
+  el.querySelectorAll('.spb').forEach(b=>b.onclick=()=>go(b.dataset.s));$('#sur').onclick=()=>go(pick(opts)[0]);
+}
+function worldFeed(r,res){
+  const food=Array.from({length:res.gain},(_,i)=>`<i class="fd" style="animation-delay:${i*.35}s;left:${30+(i*37)%40}%">${plankSVG(34)}</i>`).join('');
+  $('#card').innerHTML=`<div class="skill"><span>Final gate · Build!</span><button class="btn ghost" id="pq" aria-label="How to raise your pet">?</button></div>
+  <div style="position:relative"><div id="wsc">${worldSVG()}</div>${food}</div><div class="prompt" id="pr" style="text-align:center">Kicko found ${res.gain>1?res.gain+' building pieces':'a building piece'}!</div><div id="wp"></div><div id="wb"></div>`;
+  $('#pq').onclick=()=>petGuide();beep(440,.1);
+  setTimeout(()=>{if(!alive(r))return;yay();worldPanel($('#wp'),$('#wsc'));
+    if(res.toy){const t=TOYS[res.toy];$('#pr').textContent+=` New item: ${t[0]} ${t[1]}!`}
+    const b=document.createElement('button');b.className='btn hot';b.textContent='Continue';b.style.marginTop='12px';b.onclick=()=>{if(alive(r))finish()};$('#wb').appendChild(b)},res.gain*350+700);
+}
+function worldScreen(){
+  worldFix();app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:22px">Kicko's Treehouse</h2><button class="btn ghost" id="wq" aria-label="How to raise your pet">?</button></div><div id="wsc">${worldSVG()}</div><div id="wp"></div>`;
+  $('#bk').onclick=home;$('#wq').onclick=petGuide;worldPanel($('#wp'),$('#wsc'));
+}
 function petGuide(){
   if(document.getElementById('guide'))return;
   const f=save.pet.food,st=petStage(f);
@@ -1234,6 +1309,7 @@ function petGuide(){
    ['Feed Kicko to help it grow','Each game fills a block. Fill them all and Kicko grows! Here are the 5 stages:','<div class="stg">'+PET_NAMES.map((n,i)=>`<div class="${i<=st?'':'lock'}">${petSVG(i,'',false,52)}<small>${n}<br>${i?PET_AT[i-1]+' games':'start'}</small></div>`).join('')+'</div>'],
    ['Three stars = a new item','Get 3 stars on a skill and Kicko gets a hat or toy to wear. Tap it on the home screen!','<div style="font-size:60px">🎩 👑 🎓 📏</div>'],
    ['Come back every day','If Kicko waits a day, it gets hungry. It never gets sad. One game feeds it right up!','<div style="font-size:60px">😋</div>'],
+   ['Then build a treehouse','When Kicko is a Champion, every game gives a building piece. Use pieces to build a treehouse, a swing, a slide and more!','<div>'+plankSVG(64)+'</div>'],
    ['Learning makes Kicko strong','Every question you answer helps you grow too. You and Kicko get smarter together!','<div style="font-size:60px">🧠 🦖</div>']];
   let i=0;const o=document.createElement('div');o.id='guide';o.className='guide';document.body.appendChild(o);
   const close=()=>{o.remove();try{speechSynthesis.cancel()}catch(e){}};o.onclick=e=>{if(e.target===o)close()};const draw=()=>{const p=pages[i];o.innerHTML=`<div class="gc"><button class="gx" id="gx" aria-label="Close">✕</button><div class="gh">${i+1} of ${pages.length}</div><h2>${p[0]}</h2><div class="gp">${p[2]}</div><p>${p[1]}</p><div class="gb"><button class="btn ghost" id="gs" aria-label="Read aloud">🔊</button>${i?'<button class="btn ghost" id="gprev">Back</button>':''}<button class="btn hot" id="gnext">${i<pages.length-1?'Next':'Got it!'}</button></div></div>`;
@@ -1250,7 +1326,7 @@ function finish(){
   save.log.push({t:Date.now(),w:r.w.id,nm:r.w.name,ch:r.ch?1:0,n:r.n,first:r.first,stars,s:Object.fromEntries(Object.entries(r.res).map(([k,x])=>[k,[x.c,x.a,lv(k)]])),miss:r.miss.slice(0,10)});if(save.log.length>150)save.log=save.log.slice(-150);
   persist();
   app.innerHTML=`<div class="card result"><h2 style="font-size:30px;color:#ff6b35">${stars===3?'Hat trick!':stars===2?'Great game!':'Full time!'}</h2><div class="stars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}">★</i>`).join('')}</div>
-  <p style="font-size:20px;font-weight:600;margin:4px 0">${r.first} of ${r.n} right on the first try</p>${r.pet?`<div style="margin:6px 0">${petSVG(r.pet.after,petWornOf(),false,90)}<div style="font-size:16px;font-weight:600">Kicko ate ${appleSVG(18)}${r.pet.gain>1?' ×'+r.pet.gain:''}</div>${petBar(54)}<div style="font-size:15px">${petGoal()}</div></div>`:''}
+  <p style="font-size:20px;font-weight:600;margin:4px 0">${r.first} of ${r.n} right on the first try</p>${r.pet?`<div style="margin:6px 0">${petSVG(r.pet.after,petWornOf(),false,90)}<div style="font-size:16px;font-weight:600">${r.pet.world?'Kicko found '+plankSVG(18)+(r.pet.gain>1?' ×'+r.pet.gain:''):'Kicko ate '+appleSVG(18)+(r.pet.gain>1?' ×'+r.pet.gain:'')}</div>${petBar(54)}<div style="font-size:15px">${petGoal()}</div></div>`:''}
   ${ups.map(u=>`<div class="up">${u}</div>`).join('')}
   <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn hot" id="again">Play again</button><button class="btn" id="hm">Home</button></div></div>`;
   $('#again').onclick=()=>startRun(r.id,r.ch);$('#hm').onclick=()=>curSubj?subject(curSubj):home();if(stars===3)confetti();
