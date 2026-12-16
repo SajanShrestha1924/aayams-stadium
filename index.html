@@ -1095,7 +1095,7 @@ let curSubj=null;
 function starsOf(k){return save.stars[k]||0}
 function home(){
   curSubj=null;
-  app.innerHTML=`<div class="bar"><div class="logo">Goal Rush<small>OBBY CUP</small></div><div style="display:grid;gap:8px;justify-items:end"><span class="pill">Games <b>${save.goals}</b></span></div></div>
+  app.innerHTML=`<div class="bar"><div class="logo">Goal Rush<small>OBBY CUP</small></div></div>
   <div class="petpanel"><button class="petbtn" id="petbtn" aria-label="Kicko, tap to say hi">${petSVG(petStage(save.pet.food),petWornOf(),petHungry(),110)}</button><div class="petinfo"><b>Kicko · ${PET_NAMES[petStage(save.pet.food)]}</b><small>${petHungry()?'I am hungry! Play a game to feed me.':petGoal()}</small>${petBar(26)}<div class="toyrow">${save.pet.toys.map(k=>`<button class="toy" data-t="${k}" aria-pressed="${save.pet.worn===k}" aria-label="${TOYS[k][1]}">${TOYS[k][0]}</button>`).join('')}<button class="toy" id="petq" aria-label="How to raise your pet">?</button></div></div></div>
   <p style="margin:6px 0 0;font-size:18px;font-weight:600">Pick a subject.</p>
   <div class="worlds">${SUBJECTS.map((sj,i)=>{const sk=TREE[sj],done=sk.filter(x=>starsOf(x.id)>0).length;return `<button class="world" style="--c:${['#ff6b35','#9b51e0','#1fa856'][i]}" data-s="${sj}"><h3>${SUBJ_ICON[sj]} ${sj}</h3><p>${done} of ${sk.length} skills started</p><span class="st">${stars(Math.round(sk.reduce((a,x)=>a+starsOf(x.id),0)/sk.length))}</span></button>`}).join('')}</div>
@@ -1274,7 +1274,7 @@ function parent(){
   const miss=save.log.slice().reverse().flatMap(l=>(l.miss||[]).filter(m=>CAT[m.s]&&CAT[m.s][0]===pvTab).map(m=>({...m,t:l.t}))).slice(0,8);
   const hist=save.log.slice().reverse().filter(l=>Object.keys(l.s||{}).some(k=>CAT[k]&&CAT[k][0]===pvTab)).slice(0,10);
   app.innerHTML=`<div class="bar"><button class="btn ghost" id="bk">← Back</button><h2 style="font-size:22px">Parent view</h2><span></span></div>
-  <p style="margin:6px 0;font-weight:600">Pet Kicko: ${PET_NAMES[petStage(save.pet.food)]}, ${save.pet.food} food, ${save.pet.toys.length} items.</p>
+  <p style="margin:6px 0;font-weight:600">Pet Kicko: ${PET_NAMES[petStage(save.pet.food)]}, ${save.pet.food} games fed, ${save.pet.toys.length} items.</p>
   <div class="locker" style="margin-bottom:12px">${SUBJECTS.map(x=>`<button class="btn ${x===pvTab?'':'ghost'}" data-t="${x}" style="padding:10px 18px;font-size:16px">${x}</button>`).join('')}</div>
   <div class="up"><b>Doing well:</b> ${list(strong)}<br><b>Needs practice:</b> ${list(weak)}${save.slips?`<br><b>Unit slips:</b> ${save.slips} time${save.slips>1?'s':''} the number was right but the unit (in or cm) was wrong. Say: look at the word on the ruler.`:''}</div>
   <table><tr><th>Skill</th><th>Level</th><th>Tries</th><th>First-try</th><th>Last runs</th></tr>${rows}</table>
