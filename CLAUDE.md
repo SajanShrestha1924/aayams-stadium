@@ -75,4 +75,4 @@ Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encou
 - `petGuide()` is the tap-to-learn overlay (? button, X close, tap outside; auto-shows once).
 - After Champion, games give building pieces (`save.world={pieces,spots}`, `worldFix()`), not food. 5 spots (`WSPOTS`: house, garden, swing, slide, goal), 3 levels each, costs `WCOST=[2,3,4]`. `petFeed` branches to `worldFeed` when `res.world`; `worldPanel` is the pick-a-spot UI (with Surprise me), `worldScreen` is reachable from the home pet panel ("Treehouse" button). `worldSVG`/`spotSVG` draw the scene (inline SVG, SMIL). `petBar`/`petGoal` switch to `worldBar`/`worldGoal` at Champion.
 - Not built: unlocking spots through skills, moving pieces.
-- sw VERSION is `goalrush-v12`.
+- sw VERSION is `goalrush-v13`.
