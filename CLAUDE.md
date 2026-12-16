@@ -75,10 +75,15 @@ Palette: navy, grass green, lamp yellow, orange. Keep the tone playful and encou
 - `petGuide()` is the tap-to-learn overlay (? button, X close, tap outside; auto-shows once).
 - After Champion, games give building pieces (`save.world={pieces,spots}`, `worldFix()`), not food. 5 spots (`WSPOTS`: house, garden, swing, slide, goal), 3 levels each, costs `WCOST=[2,3,4]`. `petFeed` branches to `worldFeed` when `res.world`; `worldPanel` is the pick-a-spot UI (with Surprise me), `worldScreen` is reachable from the home pet panel ("Treehouse" button). `worldSVG`/`spotSVG` draw the scene (inline SVG, SMIL). `petBar`/`petGoal` switch to `worldBar`/`worldGoal` at Champion.
 - Not built: unlocking spots through skills, moving pieces.
-- sw VERSION is `goalrush-v14`.
+- sw VERSION is `goalrush-v15`.
 
 ## Bosses and played marker (v14)
 - "Mix it up" was removed. Each skill card shows a green check when played (`save.stars[id]>0`) or a NEW tag when not.
 - The old Challenge is now a boss fight: `BOSS_NAMES`, `bossSVG(id,size)` (one body, recolored and varied by `hashId`), `bossBar`, `bossHit`/`bossFx`. Same 8 gates and `ch_<id>` stars; first-try answers hit the boss, wrong answers only make him taunt. Never a loss.
 - 3 stars on a Play game with no boss win yet shows "A boss appears!" on the result screen (`#fightb`).
 - 3-star boss win: `save.bosses[skillId]=1` (first time gives +1 `save.world.pieces`), and the boss stands in Kicko's treehouse as a friend (extra rows added in `worldSVG`).
+
+## Kicko growth visibility (v15)
+- Each stage has its own art in `petSVG(st,worn,hungry,size,prog)`: Baby (chubby, big eyes, curl), Kid (arms, 3 spikes), Teen (tail, belly stripes, 5 spikes), Champion (cape, jersey, crown). The egg cracks from 50% progress.
+- `petProg(food)` (0 to 1 within a stage) makes Kicko a little bigger after every game, with a pop animation after each feed.
+- `evolveScene(from,to,cb)` is a full-screen hatch/evolve moment (shake, glow, flash, banner, before/after, Awesome! button).
